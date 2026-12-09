@@ -1,0 +1,12 @@
+The LaTeX source of the paper in paper/ is
+
+Copyright (c) 2026 Takayoshi Shoudai. All rights reserved.
+
+It is included in this repository so that the paper can be read together with the verification material and so that
+the verification can be reproduced (crosscheck/independent_monoid.py reads lists of states from it). Permission is
+granted to download, read and compile it, and to process it with the programs of this repository, for the purpose of
+reading the paper and checking its results. Any other use, in particular redistribution of the source, with or without
+modification, requires the permission of the author.
+
+The MIT License in LICENSE and the CC BY 4.0 license in LICENSE-DATA do not apply to the paper. The version of the
+paper posted on arXiv is distributed by arXiv under the license chosen there.

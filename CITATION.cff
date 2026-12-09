@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this material, please cite the paper."
+title: "transitive-switching-potentials: verification material for the paper Asymptotic Nonexistence of Transitive Switching Potentials: A Finite-Monoid Approach"
+type: software
+authors:
+  - family-names: Shoudai
+    given-names: Takayoshi
+    affiliation: Fukuoka Institute of Technology
+version: 1.0.0
+repository-code: "https://github.com/t-shoudai/transitive-switching-potentials"
+# programs: MIT (LICENSE); data and expected outputs: CC-BY-4.0 (LICENSE-DATA); the paper source: LICENSE-PAPER
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - switching potentials
+  - transversal matroids
+  - finite monoids
+  - combinatorial cubes
+  - computer-assisted proofs
+  - SAT certificates
+preferred-citation:
+  type: article
+  title: "Asymptotic Nonexistence of Transitive Switching Potentials: A Finite-Monoid Approach"
+  authors:
+    - family-names: Shoudai
+      given-names: Takayoshi
+      affiliation: Fukuoka Institute of Technology
+  year: 2026

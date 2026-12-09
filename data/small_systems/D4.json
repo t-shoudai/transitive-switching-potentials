@@ -1,0 +1,8 @@
+{
+ "n": 4,
+ "description": "An (S)-system on D_4 (Definition 2.5 of the paper): for each word w of D_4 its potential p_w, given by the cells (x, y) with p_w(x, y) = 1 (\"plus\") and = -1 (\"minus\"); all other entries are 0. Words are strings over \"+\" and \"-\". Not used in the proofs of the paper.",
+ "potentials": [
+  {"word": "++--", "plus": [[1, 1], [1, 2], [1, 4], [2, 1]], "minus": [[2, 3], [2, 4], [3, 2], [4, 2]]},
+  {"word": "+-+-", "plus": [], "minus": []}
+ ]
+}

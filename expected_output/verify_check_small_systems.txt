@@ -1,0 +1,8 @@
+OK     (1) D_4: the words are exactly D_4 (2 words), the potentials have entries in {-1, 0, 1}, and all 1 pairs have a valid direction (1 of them only one): 1 of 1 pairs covered
+OK     (1) D_6: the words are exactly D_6 (6 words), the potentials have entries in {-1, 0, 1}, and all 15 pairs have a valid direction (15 of them only one): 15 of 15 pairs covered
+OK     (1) D_8: the words are exactly D_8 (20 words), the potentials have entries in {-1, 0, 1}, and all 190 pairs have a valid direction (177 of them only one): 190 of 190 pairs covered
+OK     (1) D_10: the words are exactly D_10 (70 words), the potentials have entries in {-1, 0, 1}, and all 2415 pairs have a valid direction (2297 of them only one): 2415 of 2415 pairs covered
+OK     (1) control: with p = 0 no pair of D_6 has a valid direction
+OK     (2) Corollary 7.6: the six words are D_6, and B_{x_i x_j} is a basis of M_6 for all 15 pairs i < j
+OK     (2) p_w = -chi_{R_w & L} is an (S)-system on D_6 with x_j -> x_i valid for all i < j (the reversed order)
+ALL CHECKS PASSED

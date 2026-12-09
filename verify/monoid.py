@@ -1,0 +1,172 @@
+"""The monoid of four-terminal states (Section 4 of the paper), written directly from Definitions 4.3 and 4.4.
+
+A state (pi, gamma) is represented as a frozenset of pairs (block, g), where block is a frozenset of terminal positions
+{1, 2, 3, 4} and g in {0, 1} is the cycle rank of the component of that block.  The element BOT is the string 'BOT'.
+Python standard library only.
+"""
+import itertools
+
+BOT = 'BOT'
+POS = (1, 2, 3, 4)
+
+
+def set_partitions(items):
+    """all partitions of the list items into nonempty blocks (each partition is a list of lists)."""
+    if not items:
+        yield []
+        return
+    first, rest = items[0], items[1:]
+    for part in set_partitions(rest):
+        for i in range(len(part)):
+            yield part[:i] + [[first] + part[i]] + part[i + 1:]
+        yield [[first]] + part
+
+
+def make_state(blocks):
+    """blocks: iterable of (iterable of positions, g)."""
+    return frozenset((frozenset(b), g) for b, g in blocks)
+
+
+def all_states():
+    out = []
+    for part in set_partitions(list(POS)):
+        for gs in itertools.product((0, 1), repeat=len(part)):
+            out.append(make_state(zip(part, gs)))
+    return out
+
+
+STATES = all_states()                   # the 94 elements of S
+ELEMENTS = STATES + [BOT]               # the 95 elements of S_bot
+
+
+def block_of(s, k):
+    """the pair (block, g) of state s containing position k."""
+    for b, g in s:
+        if k in b:
+            return b, g
+    raise ValueError(k)
+
+
+def compose(s, t):
+    """the product s . t of Definition 4.5."""
+    if s == BOT or t == BOT:
+        return BOT
+    # vertices of H: ('L', block) for blocks of s, ('R', block) for blocks of t
+    verts = [('L', b) for b, _ in s] + [('R', b) for b, _ in t]
+    gam = {('L', b): g for b, g in s}
+    gam.update({('R', b): g for b, g in t})
+    edges = [(('L', block_of(s, 3)[0]), ('R', block_of(t, 2)[0])),
+             (('L', block_of(s, 4)[0]), ('R', block_of(t, 1)[0]))]
+    parent = {v: v for v in verts}
+
+    def find(v):
+        while parent[v] != v:
+            v = parent[v]
+        return v
+    for x, y in edges:
+        rx, ry = find(x), find(y)
+        if rx != ry:
+            parent[ry] = rx
+    comps = {}
+    for v in verts:
+        comps.setdefault(find(v), []).append(v)
+    outer_of = {('L', block_of(s, 1)[0]): [1], ('L', block_of(s, 2)[0]): [2],
+                ('R', block_of(t, 3)[0]): [3], ('R', block_of(t, 4)[0]): [4]}
+    # positions 1, 2 of the product come from s, positions 3, 4 from t (a vertex may carry two of them)
+    pos_of = {}
+    for v in verts:
+        side, b = v
+        pos_of[v] = sorted(k for k in b if (side == 'L' and k in (1, 2)) or (side == 'R' and k in (3, 4)))
+    new_blocks = []
+    for root, members in comps.items():
+        n_edges = sum(1 for x, y in edges if find(x) == root)
+        g = sum(gam[v] for v in members) + n_edges - len(members) + 1
+        positions = sorted(k for v in members for k in pos_of[v])
+        if g >= 2:
+            return BOT
+        if not positions and g == 0:
+            return BOT
+        if positions:
+            new_blocks.append((positions, g))
+    return make_state(new_blocks)
+
+
+def accepted(s):
+    """Definition 4.5: e(beta) + gamma(beta) = 1 for every block, e(beta) = |beta & {2, 3}|; BOT is not accepted."""
+    if s == BOT:
+        return False
+    return all(len(b & {2, 3}) + g == 1 for b, g in s)
+
+
+def excess(s):
+    return sum(len(b & {2, 3}) + g - 1 for b, g in s)
+
+
+S0 = make_state([((1, 4), 0), ((2, 3), 0)])
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# notation of the paper: blocks separated by '|', a block with gamma = 1 is marked by a trailing '*' (an overline in
+# the paper); BOT is 'BOT'.  Within a block the positions are increasing, and blocks are ordered by their least position.
+
+def name(s):
+    if s == BOT:
+        return 'BOT'
+    blocks = sorted(s, key=lambda bg: min(bg[0]))
+    return '|'.join(''.join(str(k) for k in sorted(b)) + ('*' if g else '') for b, g in blocks)
+
+
+def parse(text):
+    text = text.strip()
+    if text == 'BOT':
+        return BOT
+    blocks = []
+    for part in text.split('|'):
+        g = 1 if part.endswith('*') else 0
+        digits = part.rstrip('*')
+        blocks.append(([int(c) for c in digits], g))
+    s = make_state(blocks)
+    covered = sorted(k for b, _ in s for k in b)
+    if covered != [1, 2, 3, 4]:
+        raise ValueError('not a partition of {1,2,3,4}: %r' % text)
+    return s
+
+
+class Table:
+    """the full multiplication table on the 95 elements, computed once."""
+
+    def __init__(self):
+        self.prod = {(x, y): compose(x, y) for x in ELEMENTS for y in ELEMENTS}
+
+    def __call__(self, x, y):
+        return self.prod[(x, y)]
+
+    def closure(self, gens):
+        """the set of products of nonempty words over gens (the subsemigroup generated by gens)."""
+        gens = list(gens)
+        seen = set(gens)
+        frontier = list(gens)
+        while frontier:
+            nxt = []
+            for x in frontier:
+                for c in gens:
+                    y = self.prod[(x, c)]
+                    if y not in seen:
+                        seen.add(y)
+                        nxt.append(y)
+            frontier = nxt
+        return seen
+
+    def is_nil(self, gens):
+        return not any(accepted(x) for x in self.closure(gens))
+
+
+def pair_sets(table):
+    """the sets K_0, K_1, K_2 of Section 6.1 (members are frozensets with one or two elements)."""
+    S = {i: [s for s in STATES if excess(s) == i] for i in range(-2, 3)}
+    zero = [s for s in S[0] if not accepted(s)] + [BOT]
+    K0 = {frozenset((a, b)) for a in zero for b in zero}
+    K1 = {frozenset((a, b)) for a in S[1] + [BOT] for b in S[-1] + [BOT]
+          if not accepted(table(a, b)) and not accepted(table(b, a))}
+    K2 = {frozenset((a, b)) for a in S[2] + [BOT] for b in S[-2] + [BOT]}
+    return K0, K1, K2

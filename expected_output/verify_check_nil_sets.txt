@@ -1,0 +1,19 @@
+OK     data file: the lists have no repeated element
+OK     G_1 of the data file equals the set defined by its rule
+OK     G_2 of the data file equals the set defined by its rule
+OK     |G_1|, |G_2|, |G_3|, |G_4| = 59, 59, 72, 26: (59, 59, 72, 26)
+OK     (1) G_1 . S_bot is contained in G_1 (right ideal; 59 * 95 products)
+OK     (1) S_bot . G_2 is contained in G_2 (left ideal; 95 * 59 products)
+OK     (1) G_3 . G_3 is contained in G_3 (72^2 products)
+OK     (1) G_4 . G_4 is contained in G_4 (26^2 products)
+OK     (2) none of G_1, ..., G_4 contains an accepted element
+OK     each G_k is a NIL set (the subsemigroup it generates contains no accepted element)
+OK     (3) every member of K (586) lies in some G_k: 311 in G_1, a further 184 in G_2, of the remaining 91: 78 in G_3 and the other 13 in G_4
+OK     remark (1): G_1 = the elements that are never the first letter of a word with accepted product
+OK     remark (1): G_2 = the elements that are never the last letter of a word with accepted product
+OK     remark (3): the four listed sets are members of K
+OK     remark (3): the union of any two of them is not a NIL set
+OK     appendix: G_3 is BOT and all states except the 23 listed
+OK     appendix: G_4 consists of the 26 listed elements
+OK     appendix: G_3 contains the identity s_0 = 14|23 and BOT
+ALL CHECKS PASSED

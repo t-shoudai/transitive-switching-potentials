@@ -1,0 +1,22 @@
+OK     |S| = 94 distinct states, |S_bot| = 95
+OK     states by number of blocks k: S(4,k) 2^k = 2, 28, 48, 16: [2, 28, 48, 16]
+OK     the product maps S_bot x S_bot into S_bot
+OK     s_0 = 14|23 is a two-sided identity on all 95 elements
+OK     BOT is absorbing on all 95 elements
+OK     associativity on all 95^3 = 857375 triples
+OK     st(R_u) = s_0 for every u in D_r, r = 2, 4, 6, 8, 10
+OK     excess distribution 2: 15, 1: 37, 0: 31, -1: 10, -2: 1: [15, 37, 31, 10, 1]
+OK     -2 <= excess <= 2 for all states
+OK     ten accepted states, all of excess 0 (21 states of excess 0 are not accepted): 1*|24|3, 1*|2|34, 1*|2|3|4*, 124|3, 12|34, 12|3|4*, 134|2, 13|24, 13|2|4*, 14*|2|3
+OK     excess is additive when the product is not BOT
+OK     every state is the state of its realization
+OK     gluing: st(G o H) = st(G) . st(H) for all 94^2 pairs of realizations
+OK     acceptance = existence of an assignment (roots tau_2, tau_3), all 94 realizations
+OK     acceptance = existence of an assignment, all 94^2 glued pairs
+OK     |K_0| = 253, |K_1| = 303, |K_2| = 32, |K| = 586: (253, 303, 32, 586)
+OK     {BOT} belongs to K_0, K_1 and K_2
+OK     K_1: 418 ordered pairs of the stated excesses, 303 with neither product accepted, distinct as sets
+OK     Proposition 6.1: every member of K is a NIL set (closure under right multiplication)
+OK     the same with the closure under left multiplication, and the two closures agree
+OK     370 pairs of states of excess 1 and -1: 115 admit an accepted nonempty word, and for each of them a.b or b.a is accepted
+ALL CHECKS PASSED

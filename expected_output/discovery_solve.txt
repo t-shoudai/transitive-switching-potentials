@@ -1,0 +1,15 @@
+OK     Phi_eq_0  exit code 20 (20 = unsatisfiable), 0 s, proof SHA-256 equals the recorded digest
+OK     Phi_eq_1  exit code 20 (20 = unsatisfiable), 0 s, proof SHA-256 equals the recorded digest
+OK     Phi_eq_2  exit code 20 (20 = unsatisfiable), 0 s, proof SHA-256 equals the recorded digest
+OK     Phi_eq_3  exit code 20 (20 = unsatisfiable), 1 s, proof SHA-256 equals the recorded digest
+OK     Phi_4     exit code 20 (20 = unsatisfiable), 0 s, proof SHA-256 equals the recorded digest
+OK     Phi_5     exit code 20 (20 = unsatisfiable), 1 s, proof SHA-256 equals the recorded digest
+OK     Phi_6     exit code 20 (20 = unsatisfiable), 1 s, proof SHA-256 equals the recorded digest
+OK     Phi_7     exit code 20 (20 = unsatisfiable), 1 s, proof SHA-256 equals the recorded digest
+OK     Phi_8     exit code 20 (20 = unsatisfiable), 1 s, proof SHA-256 equals the recorded digest
+OK     Phi_9     exit code 20 (20 = unsatisfiable), 1 s, proof SHA-256 equals the recorded digest
+OK     Phi_eq_10 exit code 20 (20 = unsatisfiable), 0 s, proof SHA-256 equals the recorded digest
+OK     Phi_eq_11 exit code 20 (20 = unsatisfiable), 0 s, proof SHA-256 equals the recorded digest
+OK     Phi_eq_12 exit code 20 (20 = unsatisfiable), 0 s, proof SHA-256 equals the recorded digest
+OK     Phi_eq_13 exit code 20 (20 = unsatisfiable), 0 s, proof SHA-256 equals the recorded digest
+ALL FOURTEEN PROOFS REPRODUCED
