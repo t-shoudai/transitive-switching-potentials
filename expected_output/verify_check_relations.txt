@@ -1,0 +1,7 @@
+Lemma 4.11: 9025 products, 53 distinct relations
+Boundary set [2] size of H_U 66 members of K covered 444
+Boundary set [0, 2] size of H_U 45 members of K covered 396
+Boundary set [2, 3] size of H_U 77 members of K covered 419
+Boundary set [0, 2, 3] size of H_U 66 members of K covered 444
+All 586 members of K covered. Classification of all 4560 state pairs agrees with closure.
+Appendix A: each of the four rows belongs to K_1 and forces a different boundary set.

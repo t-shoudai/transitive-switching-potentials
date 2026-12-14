@@ -1,5 +1,0 @@
-OK     (1) product formula: 3000 random exchanges in window configurations with fixed segments (n up to 46): agree 3000, bases 103
-OK     (2) mixed cubes in P_{8,q} (q = 2, 3), pairs from one common G_k: 40 cubes, 746 pairs of distinct points, 0 with a basis in either direction
-OK     (3) control: three windows with pairs from three different sets G_k: 40 cubes, 1120 pairs, 79 with a basis
-OK     (4) sample of 300 random L_0: 300 have a pair u != v whose states form a member of K lying in some G_k
-ALL CHECKS PASSED

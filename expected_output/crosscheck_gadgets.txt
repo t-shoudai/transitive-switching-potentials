@@ -1,0 +1,2 @@
+All 380 directions checked against the component criterion on 100 selectors
+Agreement 38000 outside H 5892 inside H 32108

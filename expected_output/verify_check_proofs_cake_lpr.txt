@@ -1,0 +1,5 @@
+drat-trim escape.drat s VERIFIED (exit 0)
+cake_lpr escape.lrat s VERIFIED UNSAT (exit 0)
+cake_lpr converted.lrat s VERIFIED UNSAT (exit 0)
+truncated.lrat rejected as expected
+changed-hint.lrat rejected as expected

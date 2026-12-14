@@ -1,18 +1,4 @@
-OK     |D_8| = 20 and |U_8| = 44: 20, 44
-OK     Lemma 3.5: |union of R_w over P^(t)_{8,q}| = 44q + 2(q-1) + 4t for q = 1, 2, 3 and t = 0..3 (direct union)
-OK     Corollary 3.6: 2(44q + 2(q-1) + 4t) + 1 = 92q + 8t - 3 (q = 1..1000, t = 0..3)
-OK     92q + 8t - 3 <= 92 d ceil(q/d) + 21 for d = 4, 4560, q = 1..20000, t = 0..3
-OK     d = 4: 20^221 > 81349 * 19^221 and 20^220 < 80981 * 19^220
-OK     d = 4: the inequality 20^y > (368y + 21) 19^y holds for every y = 221..20000 (monotonicity, sampled)
-OK     d = 4: n >= 7048 gives q = floor(n/8) >= 881 and y >= 221; n = 7046 = 8*880 + 6 gives y = 220
-OK     Remark 7.2: (20/19)^ceil(q/4) <= 92q + 8t - 3 for all q = 1..880, t = 0..3 (the argument cannot reach n <= 7046); the tightest case is q = 877, t = 0, with 92q - 3 = 80681
-OK     printed value: (20/19)^220 = 79580.5...
-OK     d = 4560: 20^368 > (419520*368 + 21) 19^368 and 20^367 < (419520*367 + 21) 19^367
-OK     d = 4560: threshold 8 * 367 * 4560 + 8 = 13388168
-OK     d = 2^44: 20^814 > (92 * 2^44 * 814 + 21) 19^814, threshold 8(813 * 2^44 + 1) = 1.1442e+17
-OK     printed values: 221 ln(20/19) = 11.3358..., ln 81349 = 11.3065...
-OK     Remark 7.2: f(368) > 0 > f(367) for f(y) = y ln(20/19) - ln(419520 y + 21)
-OK     constant a/(1-a) + 2 for a = (19/20)^(1/4): 79.48397
-OK     constant a/(1-a) + 2 for a = (19/20)^(1/4560): 88902.0 (about 8.9e4)
-OK     95 * 96 / 2 = 4560 (one- and two-element subsets of S_bot)
-ALL CHECKS PASSED
+|D_8| = 20, |U_8| = 44
+Union and chain bound checked directly for q = 1,2,3 and all four r
+20^q < (92q-3)19^q for q = 1,...,190
+20^191 > 17593 * 19^191. Theorem A threshold 1528.

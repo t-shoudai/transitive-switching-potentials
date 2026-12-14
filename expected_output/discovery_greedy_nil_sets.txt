@@ -1,5 +1,0 @@
-greedy groups: 2, of sizes [30, 14]; the subsemigroups they generate have sizes [72, 26]
-G_1, G_2 (never first, never last letter) equal the data file: True
-the generated subsemigroups equal G_3 and G_4 of the data file: True
-group 1 (30 elements): 1*|2*|3|4 1*|234 1*|23|4 1*|23|4* 1*|2|3*|4 12*|3|4 1234 123|4 123|4* 12|3*|4 13*|2|4 13|2*|4 14*|23 14|2*|3 14|23 14|2|3* 1|2*|3*|4 1|2*|34 1|2*|3|4 1|2*|3|4* 1|23*|4 1|234 1|23|4 1|23|4* 1|24*|3 1|24|3* 1|2|3*|4 1|2|3*|4* 1|2|34* BOT
-group 2 (14 elements): 1*|2*|3*|4 1*|23*|4 12*|3*|4 123*|4 13*|2*|4 14|2*|3* 14|23* 14|2|3 1|2*|3*|4* 1|2*|34* 1|23*|4* 1|234* 1|24*|3* BOT

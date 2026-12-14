@@ -1,0 +1,5 @@
+Product formula: 3000 exchanges agree with direct basis tests, 84 bases
+One pair per window in H: no basis in either direction for any pair in 150 sample cubes
+Appending +- preserves both states for 400 sample pairs
+Simultaneous substitutions preserve marks on 2000 words, 72 marked at both ends
+Joint density ratio bounded by 2 for all even n from 4 to 2000

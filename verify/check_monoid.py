@@ -1,5 +1,5 @@
 """Checks of the monoid of four-terminal states and of the monoid lemma (paper: Definitions 4.3 and 4.4,
-Lemma 4.5, Proposition 4.6, Lemmas 4.7 and 4.9, Proposition 6.1 and Remark 6.2).  Exhaustive; nothing is searched.
+Lemma 4.5, Proposition 4.6, Lemmas 4.7 and 4.9, Proposition A.1 and Remark A.2).  Exhaustive; nothing is searched.
 Python standard library only.  Usage: python3 check_monoid.py
 """
 import itertools, sys
@@ -47,7 +47,7 @@ report('excess is additive when the product is not BOT', all(excess(T(x, y)) == 
                                                              for x in STATES for y in STATES if T(x, y) != BOT))
 
 
-# --- independent graph model (Remark 6.2; Lemmas 4.5 and 4.7) -----------------------------------
+# --- independent graph model (Lemmas 4.5 and 4.7) -----------------------------------
 def realize(s, tag):
     """a terminal graph with state s: a path through the terminals of each block, a triangle attached to one terminal of
     each block with gamma = 1, and an extra triangle without terminals."""
@@ -91,7 +91,7 @@ report('acceptance = existence of an assignment, all 94^2 glued pairs',
        all(assign_ok(glue(real[s], realR[t])) == accepted(T(s, t)) for s in STATES for t in STATES))
 
 
-# --- the monoid lemma (Proposition 6.1) ---------------------------------------------------------------------------
+# --- the monoid lemma (Proposition A.1) ---------------------------------------------------------------------------
 def left_closure(gens):
     """products of nonempty words, built by multiplying on the left (x -> c . x); compare Table.closure (right)."""
     gens = list(gens)
@@ -121,7 +121,7 @@ report('K_1: 418 ordered pairs of the stated excesses, 303 with neither product 
 nil_right = all(not any(accepted(x) for x in T.closure(p)) for p in K)
 nil_left = all(not any(accepted(x) for x in left_closure(p)) for p in K)
 same = all(T.closure(p) == left_closure(p) for p in K)
-report('Proposition 6.1: every member of K is a NIL set (closure under right multiplication)', nil_right)
+report('Proposition A.1: every member of K is rejecting (closure under right multiplication)', nil_right)
 report('the same with the closure under left multiplication, and the two closures agree', nil_left and same)
 
 P1 = [s for s in STATES if excess(s) == 1]

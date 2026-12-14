@@ -2,6 +2,7 @@
 \documentclass[11pt]{amsart}
 \usepackage[margin=1.1in]{geometry}
 \usepackage{amssymb,amsmath,mathtools}
+\usepackage{needspace}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Asymptotic Nonexistence of Transitive Switching Potentials: A Finite-Monoid Approach},
   pdfauthor={Takayoshi Shoudai}}
@@ -13,7 +14,6 @@
 \newtheorem{conjecture}[theorem]{Conjecture}
 \newtheorem{maintheorem}{Theorem}
 \renewcommand{\themaintheorem}{\Alph{maintheorem}}
-\newtheorem*{maintheoremBp}{Theorem B$'$}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \theoremstyle{remark}
@@ -22,14 +22,16 @@
 \newcommand{\cD}{\mathcal D}
 \newcommand{\cF}{\mathcal F}
 \newcommand{\cP}{\mathcal P}
-\newcommand{\cS}{\mathcal S}
+\newcommand{\cT}{\mathcal T}
 \newcommand{\cX}{\mathcal X}
 \newcommand{\cK}{\mathcal K}
-\newcommand{\cG}{\mathcal G}
 \newcommand{\ol}{\overline}
 \newcommand{\st}{\mathrm{st}}
-\newcommand{\hK}{\widehat K}
-\newcommand{\hM}{\widehat M}
+\newcommand{\EF}{\operatorname{EF}}
+\newcommand{\EC}{\operatorname{EC}}
+\newcommand{\id}{\mathsf{id}}
+\newcommand{\htt}{\mathrm{ht}}
+\newcommand{\stirling}[2]{\genfrac{\{}{\}}{0pt}{}{#1}{#2}}
 \newcommand{\pl}{{+}}
 \newcommand{\mi}{{-}}
 
@@ -43,21 +45,23 @@ SAT certificates}
 
 \begin{document}
 \begin{abstract}
-For an even integer $n$ let $\cD_n$ be the family of balanced words of length $n$ over $\{\pl,\mi\}$ that begin with
-$\pl$ and end with $\mi$.  Each word $w$ determines a set $R_w$ of $2n-2$ cells of the grid $[n]^2$, and the cells carry
-a matroid $M_n$ of rank $2n-2$ whose bases are the cell sets admitting a perfect assignment to the non-root nodes of a
-bipartite graph.  A switching potential system, or (S)-system, on a family $\cF\subseteq\cD_n$ assigns to every word a
-potential vector such that, for every pair of distinct words, at least one of the two shifted cell sets is a basis; it is
-transitive if the valid directions follow a linear order.  We prove that $\cD_n$ has no transitive (S)-system for any
-even $n\ge7048$.  The key estimate holds without any order: if $\cF$ is contained in a product of $q$ windows of length
-$8$ and a single column set $L$ makes, for every pair, one of the two exchanges a basis, then
-$|\cF|\le20^q(19/20)^{\lceil q/4\rceil}$; as a consequence such families in $\cD_n$ have size $O(2^n/n)$.  The proof
-encodes the exchange inside a window by a four-terminal state in a monoid with $95$ elements.  Every local column set of
-a window admits a pair of words whose two local states lie in one of four explicit subsemigroups of the monoid, none of
-which contains an accepted element.  Windows are grouped by these subsemigroups rather than by their column sets, and
-Boolean cubes amplify the local obstruction.  The computer-assisted parts are finite statements of fixed size, certified
-by DRAT proofs and by exhaustive checks in the monoid.  Whether $\cD_n$ has an (S)-system without the transitivity
-requirement remains open.
+For a positive even integer $n$ let $\cD_n$ consist of the balanced words of length $n$ over $\{\pl,\mi\}$
+that begin with $\pl$ and end with $\mi$.  Each word $w$ determines a set $R_w$ of $2n-2$ cells of
+$[n]^2$.  A switching potential system assigns vectors $p_w\in\{-1,0,1\}^{[n]^2}$ to the words so that
+for any two distinct words $x,y$ at least one of $\chi_{R_x}+p_x-p_y$ and
+$\chi_{R_y}+p_y-p_x$ is the characteristic vector of a basis of a specified transversal matroid.
+The system is transitive if some linear order makes every forward direction valid.
+We prove that $\cD_n$ admits no transitive system for even $n\ge1528$.
+
+For a fixed selector $L\subseteq[n]^2$, a family of words is an exchange family if for each
+pair of distinct words $x,y$ at least one of $(R_x\cap L)\sqcup(R_y\setminus L)$ and
+$(R_y\cap L)\sqcup(R_x\setminus L)$ is a basis.  Write a word of $\cD_n$ as a concatenation
+of balanced factors and let $q$ of them range independently over $\cD_8$, keeping the others
+fixed.  Every exchange family among the resulting words has at most $19^q$ words.  On $\cD_n$ the resulting bound is
+$O(|\cD_n|/n)=O(2^n/n^{3/2})$.  The proof represents a monoid of four-terminal states by relations
+on four boundary conditions.  A single rejecting submonoid supplies an obstruction for every local
+selector.  We reduce this finite assertion to one Boolean formula and verify a certificate of its unsatisfiability.  Marking windows
+from both ends of the word gives the global estimate.  Whether every $\cD_n$ admits a switching potential system without the transitivity requirement remains open.
 \end{abstract}
 \maketitle
 
@@ -69,345 +73,358 @@ Switching potential systems arose in the author's study of refutations for exact
 matroids by a proof system that branches on single columns and prunes with laminar families of rank constraints.  In that
 setting the existence of an (S)-system on a family of candidate sets rules out the natural exchange argument for lower
 bounds on the size of refutations built from that family.  The proof system and this connection will be described
-elsewhere together with further results; the present paper is self-contained and does not depend on them.  Here the
+elsewhere together with further results.  The present paper is self-contained and does not depend on them.  Here the
 existence of (S)-systems is treated as a combinatorial problem about a specific family of cell sets and a specific
 matroid, defined in Section~\ref{sec:prelim}.
 
 \subsection*{The problem}
-For every even $n$ the family $\cD_n$ of Section~\ref{sec:prelim} has $\binom{n-2}{n/2-1}$ members, and each member $w$
-has a \emph{piece} $R_w\subseteq[n]^2$ of $2n-2$ cells.  An (S)-system assigns to each $w$ a vector
-$p_w\in\{-1,0,1\}^{[n]^2}$ such that for all distinct $v,w$ one of $\chi_{R_v}+p_v-p_w$ and $\chi_{R_w}+p_w-p_v$ is the
-characteristic vector of a basis of a matroid $M_n$ (Definition~\ref{def:S}).
+For positive even $n$ let $\cD_n$ be the family of words of length $n$ over $\{\pl,\mi\}$ with equally many letters $\pl$ and
+$\mi$ that begin with $\pl$ and end with $\mi$.  It has $\binom{n-2}{n/2-1}$ words, and each word $w$ has a
+\emph{piece} $R_w\subseteq[n]^2$ of $2n-2$ cells (Section~\ref{sec:prelim}).  An (S)-system assigns to each $w$ a vector
+$p_w\in\{-1,0,1\}^{[n]^2}$ such that for all distinct $x,y$ at least one of the directions $x\to y$ and $y\to x$ is
+\emph{valid}, where $x\to y$ is valid if $\chi_{R_x}+p_x-p_y$ is the characteristic vector of a basis of a matroid $M_n$
+(Definition~\ref{def:S}).  Here $\chi_C\in\{0,1\}^{[n]^2}$ denotes the characteristic vector of a set $C$ of cells.
 
 \begin{conjecture}\label{conj:S}
 For every even $n\ge4$ the family $\cD_n$ has an (S)-system.
 \end{conjecture}
 
-For $n\le10$, (S)-systems on $\cD_n$ have been found by computer; they are given, together with a program that checks
-them, in the repository described in Appendix~\ref{app:repro}, and they are not used in the proofs of this paper.  The
-first open case of the conjecture is $n=12$.  In this paper we study the \emph{transitive} strengthening, in which the
-valid directions are required to be those of a linear order of $\cD_n$.  Our main result shows that transitivity is an
-essential restriction: it cannot be met once $n$ is large.
+For $n=2$ there is only one word.  For $n=4,6,8,10$ explicit systems obtained by computer
+are included with their checker in the verification package (Appendix~\ref{app:repro}).
+The first open case of Conjecture~\ref{conj:S} is $n=12$.
+We study the \emph{transitive} strengthening, in which some linear order makes every forward
+direction valid.  The reverse direction may also be valid.
 
 \begin{maintheorem}\label{thm:A}
-For every even $n\ge7048$ the family $\cD_n$ has no transitive (S)-system.
+For every even $n\ge1528$ the family $\cD_n$ has no transitive (S)-system.
 \end{maintheorem}
 
-The threshold $7048$ reflects the method and not the truth (Remark~\ref{rem:threshold}); we make no claim about the
-smallest $n$ for which transitive (S)-systems fail to exist.
+The threshold is the one obtained from our estimates (Remark~\ref{rem:threshold}).
+Determining the first failure of transitivity is a separate question.
 
 \subsection*{Results without an order}
-A \emph{common-$Q$ family} is a family $\cF$ of words together with one column set $L$ such that for all distinct
-$x,y\in\cF$ at least one of $(R_x\cap L)\sqcup(R_y\setminus L)$ and $(R_y\cap L)\sqcup(R_x\setminus L)$ is a basis.  It
-is exactly an (S)-system whose potentials have the form $p_w=-\chi_{R_w\cap L}$ (Remark~\ref{rem:commonQ}); no order of
-$\cF$ is required.  Let $\cP_{8,q}\subseteq\cD_{8q}$ be the family of concatenations of $q$ words of $\cD_8$, and let
-$\hK_8(q)$ be the largest size of a common-$Q$ family contained in $\cP_{8,q}$.
+For a set $L\subseteq[n]^2$ of cells, called a \emph{selector}, write
+\[
+ B^L_{xy}=(R_x\cap L)\sqcup(R_y\setminus L).
+\]
+An \emph{exchange family} for $L$ is a family $\cF$ in which at least one of $B^L_{xy}$ and $B^L_{yx}$ is
+a basis for every pair of distinct words $x,y$.  These are precisely the families carrying an
+(S)-system of \emph{selector form} $p_w=\bar p-\chi_{R_w\setminus L}$ with $\bar p$ independent of $w$
+(Remark~\ref{rem:selectorform}).  Write $\EF(n)$ and $\EC(n)$ for the maximum sizes of an exchange
+family and of an \emph{exchange chain}, respectively, in $\cD_n$, allowing an arbitrary selector.
+In a chain there must also be a linear order for which every forward exchange is a basis.
 
 \begin{maintheorem}\label{thm:B}
-For every $q\ge1$,
-\[
-\hK_8(q)\le20^q\Bigl(\frac{19}{20}\Bigr)^{\lceil q/4\rceil}.
-\]
-The same bound holds for common-$Q$ families in every window configuration with $q$ windows (Definition~\ref{def:config}),
-that is, in every family obtained from a word $\sigma_1\cdots\sigma_k\in\cD_n$ with balanced factors $\sigma_i$ by letting
-$q$ of the factors that lie in $\cD_8$ range over $\cD_8$.
+Write a word of $\cD_n$ as a concatenation of nonempty balanced factors.  Let $q$ of these factors,
+each in $\cD_8$, range independently over $\cD_8$, keeping all other factors fixed.
+Every exchange family in the resulting window configuration has at most $19^q$ words.
+In particular, for $q\ge1$ the maximum $\EF_8(q)$ for concatenations of $q$ words of $\cD_8$
+satisfies $\EF_8(q)\le19^q$.
 \end{maintheorem}
-
-The proofs of Theorem~\ref{thm:B} and of the following variant rest on three finite statements verified by computer
-(Section~\ref{sec:finite}).  Theorem~\ref{thm:B} uses the second and the third, Propositions~\ref{prop:local}
-and~\ref{prop:nil}; the first two, Propositions~\ref{prop:monoid} and~\ref{prop:local}, already give a bound of the same
-form with a larger denominator.
-
-\begin{maintheoremBp}
-For every $q\ge1$, $\hK_8(q)\le20^q(19/20)^{\lceil q/4560\rceil}$, and the same bound holds for common-$Q$ families in
-every window configuration with $q$ windows.
-\end{maintheoremBp}
-
-Theorem~B$'$ needs no finite computation beyond Propositions~\ref{prop:monoid} and~\ref{prop:local}; in particular it does
-not use the third statement, Proposition~\ref{prop:nil}.  This does not make it independent of the computer:
-Propositions~\ref{prop:monoid} and~\ref{prop:local} are themselves computer-assisted.
 
 \begin{maintheorem}\label{thm:C}
-Let $\hM(n)$ be the largest size of a common-$Q$ family contained in $\cD_n$.  Then
-$\hM(n)=O(|\cD_n|/\sqrt n)=O(2^n/n)$.
+As $n$ tends to infinity through the even integers,
+\[
+ \EC(n)\le\EF(n)=O\!\left(\frac{|\cD_n|}{n}\right)
+               =O\!\left(\frac{2^n}{n^{3/2}}\right).
+\]
 \end{maintheorem}
 
-Transitivity is used only in Section~\ref{sec:thresholds}: a transitive (S)-system splits into at most $2s+1$ common-$Q$
-blocks, where $s$ is the number of cells covered by its words (Lemma~\ref{lem:fewblocks}); on the product families to
-which we reduce, $s$ is linear in $n$, so one of the blocks is large, and Theorem~\ref{thm:B} bounds its size.
-Theorems~\ref{thm:B} and~\ref{thm:C}, and the machinery behind them, apply to (S)-systems in general as soon as their
-pairwise exchanges are governed by a common column set; what is missing for a disproof of Conjecture~\ref{conj:S} is a
-substitute for the decomposition of Section~\ref{sec:thresholds} for arbitrary potentials.
-
-Two consequences describe what an (S)-system on $\cD_n$, if it exists, must look like.  For every even $n\ge8$ there is
-no (S)-system on $\cD_n$ whose potentials have the \emph{common column-set form} $p_w=c-\chi_{R_w\cap L}$ with a fixed
-vector $c$ and a fixed column set $L$, whereas for $n=6$ there is one (Corollary~\ref{cor:commonL}).  Moreover, splitting
-$\cD_n$ into parts on each of which the potentials have this form requires at least
-$(20/19)^{\lceil\lfloor n/8\rfloor/4\rceil}$ parts (Corollary~\ref{cor:cover}).  Thus the potentials of a
-hypothetical (S)-system must be far from the common column-set form, and the classes of (S)-systems ruled out for large
-$n$ are the following.
-\begin{center}
-\begin{tabular}{ll}
-class of (S)-systems on $\cD_n$ & existence for large even $n$\\\hline
-transitive & no (Theorem~\ref{thm:A})\\
-common column-set form & no, for every even $n\ge8$ (Corollary~\ref{cor:commonL})\\
-arbitrary potentials & open (Conjecture~\ref{conj:S})
-\end{tabular}
-\end{center}
+Theorem~\ref{thm:B} applies even when the order of the two words giving a basis varies from pair
+to pair.  With one window it rules out a single selector on $\cD_n$ for all even $n\ge8$.
+An explicit selector works at $n=6$ (Corollary~\ref{cor:selectorform}).
+More generally, partitioning an (S)-system on $\cD_n$ into parts on each of which the potentials have
+selector form requires at least $(20/19)^{\lfloor n/8\rfloor}$ parts for $n\ge8$
+(Corollary~\ref{cor:cover}).
 
 \subsection*{The method}
-The proof rests on three ingredients.
-\begin{enumerate}
-\item \emph{A finite monoid.}  Inside a window of length $8$, an exchange is a set of cells on $16$ nodes; its effect on
-the whole exchange is captured by a four-terminal state, which records how the four boundary nodes are connected and
-whether the corresponding components contain a cycle.  States form a monoid with $95$ elements, and an exchange of the
-whole word is a basis exactly when the product of its window states is accepted (Section~\ref{sec:states}).
-\item \emph{A local obstruction.}  For every column set $L_0$ of a window there are two words $u\ne v$ of $\cD_8$ such
-that no nonempty word in the two local states $\st(C_{uv})$, $\st(C_{vu})$ is accepted
-(Corollary~\ref{cor:null}).  This is a finite statement; it is proved with the help of a computer, by an exhaustive
-verification in the monoid and by fourteen SAT instances certified by DRAT proofs (Section~\ref{sec:finite}).
-\item \emph{Amplification by NIL sets.}  Call a set of elements of the monoid a \emph{NIL set} if no nonempty word over it
-is accepted.  If, in each window of a set $S$ of windows, a pair of words is chosen whose two local states lie in one
-common NIL set, then these pairs split the product into Boolean cubes, and a common-$Q$ family contains at most one point
-of each cube (Section~\ref{sec:cubes}).  The column sets, the pairs and the states may differ from window to window.
-\end{enumerate}
-The value of the approach lies in this principle: a finite local obstruction, through the product structure and a finite
-state space, forces an exponential density decay and hence asymptotic nonexistence.
+The proof of Theorem~\ref{thm:A} uses transitivity only in Section~\ref{sec:thresholds}.
+Along a valid order each coordinate of the potentials has a threshold.  These thresholds split the
+order into at most $2|U|+1$ exchange chains, where $U$ is the union of the pieces $R_w$.
+Writing $n=8q+2r$ with $0\le r\le3$, we restrict to words consisting of $(\pl\mi)^r$ followed by $q$
+independent words of $\cD_8$.  Here $|U|$ grows linearly with $q$ while the number of words is $20^q$.
+Theorem~\ref{thm:B} bounds each chain by $19^q$.
 
-The constants come from step~3, and the way windows are grouped there is the main point of the method.  The cube
-argument uses nothing about a window except that the local states of its chosen pair lie in the common NIL set; the
-local column set and the pair of words themselves play no role.  Windows therefore need not be grouped by their local
-column sets, of which there are $2^{44}$ relevant ones, but only by NIL sets that contain their local states.  Grouping
-by the pair of local states itself gives at most $95\cdot96/2=4560$ classes (Theorem~B$'$).  Grouping by NIL sets gives
-four: there are four explicit NIL sets, two of them one-sided ideals of the monoid, such that every pair of local states
-that the local analysis produces lies in one of them (Proposition~\ref{prop:nil}).  The number of classes is thus not a
-count of local configurations but a covering number of the local obstruction inside a fixed finite monoid; four is
-the least number of NIL sets that together contain every pair of the finite set $\cK$ of possible local pairs
-(Remark~\ref{rem:nil}).  This abstraction, and not a larger computation, is what reduces the denominator in
-Theorem~\ref{thm:B} to $4$ and the threshold in Theorem~\ref{thm:A} to $7048$.
+To prove Theorem~\ref{thm:B}, consider an exchange inside one window.
+Its interaction with the rest of the word takes place through four terminals.
+The connectivity and cycle data of these terminals give a state in a monoid of order $95$.
+A global exchange is a basis exactly when the product of its local states is accepted.
+We read a state as a binary relation on the four subsets of $\{1,2\}$.
+Each transition records which terminals a partial assignment leaves available to the adjoining windows.
+Multiplication becomes composition of relations.  Acceptance means that a prescribed initial
+condition can reach a different final condition.
+
+The crucial quantifiers are that \emph{one} set $H$ of states works for \emph{every} local selector.
+Every transition from the initial condition under a state in $H$ returns to that condition.
+In each window one can choose two distinct words such that the exchanges in both directions have
+states in $H$.  Collapsing the chosen pair to one class and keeping the other eighteen words separate
+partitions the configuration into $19^q$ Boolean cubes of varying dimensions.
+Two distinct words in one cube cannot give a basis in either direction.
+
+For Theorem~\ref{thm:C} we find windows near both ends of the word.  On each end an independent
+random walk gives a factor of order $n^{-1/2}$ in the upper bound for the density.
+Counting completions of the middle segment bounds the joint law of the two ends by a constant
+times the product law.  This yields a factor of order $n^{-1}$.
 
 \subsection*{Computer assistance}
-Three statements are verified by computer, and each is stated precisely as a mathematical proposition: the monoid lemma
-(Proposition~\ref{prop:monoid}), a statement about $586$ pairs of elements of the monoid; the local forbidden pairs
-(Proposition~\ref{prop:local}), a statement about the $2^{44}$ column sets of a window; and the four NIL sets
-(Proposition~\ref{prop:nil}), a statement about four explicit subsets of the monoid.  The second is reduced to fourteen
-propositional formulas whose unsatisfiability implies the statement (Lemma~\ref{lem:encoding}); their
-unsatisfiability is certified by DRAT proofs checked with DRAT-trim~\cite{WHH14}.  The proof of Lemma~\ref{lem:encoding}
-uses one further finite check, of the cardinality clauses on all $2^{15}$ assignments of their inputs.  The first and the third are verified
-exhaustively in the monoid, and the monoid itself is cross-checked against an independent graph model.  The third
-amounts to checking that four explicit sets are closed under the product, contain no accepted element, and contain the
-$586$ pairs; it implies the first.  Theorem~\ref{thm:B} uses the second and the third, Theorem~B$'$ the first and the
-second.  Appendix~\ref{app:repro} describes the verification material and how to reproduce all computations.
+The local assertion in Proposition~\ref{prop:local} concerns $2^{44}$ relevant selectors.
+Its negation is equivalent to a single Boolean formula with $17{,}032$ variables and $54{,}002$
+clauses (Section~\ref{sec:finite}).  We checked the DRAT proof with DRAT-trim~\cite{WHH14}
+and the converted LRAT proof against the same formula with the formally verified checker
+\texttt{cake\_lpr}~\cite{THM21}.  These checks certify unsatisfiability.  The correspondence between
+the formula and the mathematical assertion is proved in Lemma~\ref{lem:encoding}.
+The relation composition law and the rejecting property of $H$ have direct proofs.
 
 \subsection*{Organization}
-Section~\ref{sec:prelim} fixes the definitions.  Section~\ref{sec:thresholds} reduces transitive (S)-systems to
-common-$Q$ families in product families.  Section~\ref{sec:states} introduces window configurations and the monoid of
-four-terminal states.  Section~\ref{sec:cubes} introduces NIL sets and proves the cube lemma and the amplification by
-covering families, Section~\ref{sec:finite} states the finite verifications, and Section~\ref{sec:proofs} proves the
-main theorems.  Appendix~\ref{app:defects} gives hand proofs of part of the monoid lemma, Appendix~\ref{app:repro}
-describes the verification material, and Appendix~\ref{app:sets} lists the NIL sets $G_3$ and $G_4$.
+Section~\ref{sec:prelim} gives the definitions.  Section~\ref{sec:thresholds} derives the chain
+bound.  Sections~\ref{sec:states} and~\ref{sec:cubes} develop the monoid, the boundary relations
+and the cube argument.  Section~\ref{sec:finite} proves the local assertion.
+Section~\ref{sec:proofs} proves the main theorems and gives consequences for other window lengths.
+Section~\ref{sec:end} discusses open questions.  Appendix~\ref{app:defects} explains why covering
+a larger class of state pairs requires four rejecting sets.  Appendix~\ref{app:repro} describes
+the verification material.
 
 % ===========================================================================
 \section{Preliminaries}\label{sec:prelim}
 
-\subsection{Words and pieces}
-Throughout, $n$ is a positive even integer.  A \emph{word} is a finite sequence over $\{\pl,\mi\}$; it is \emph{balanced}
+\subsection{Words, paths and pieces}
+Throughout, $n$ is a positive even integer.  A \emph{word} is a finite sequence over $\{\pl,\mi\}$.  It is \emph{balanced}
 if it contains equally many letters $\pl$ and $\mi$.  We write $\cD_n$ for the set of balanced words of length $n$ that
-begin with $\pl$ and end with $\mi$, and $N_n=|\cD_n|=\binom{n-2}{n/2-1}$.  Concatenation is written by juxtaposition, and
-$(\pl\mi)^t$ is the word $\pl\mi\cdots\pl\mi$ of length $2t$.
+begin with $\pl$ and end with $\mi$, and $|\cD_n|=\binom{n-2}{n/2-1}$.  Concatenation is written by juxtaposition, and
+$(\pl\mi)^j$ is the word $\pl\mi\cdots\pl\mi$ of length $2j$.  The letter $w$ denotes a word in general, $x,y$ two
+words of one family, $u,v$ words of $\cD_8$ and $\sigma$ a factor of a word, all also with indices.  The \emph{height} $\htt_t$ of a
+word, or of an infinite sequence over $\{\pl,\mi\}$, after $t$ letters is the number of letters $\pl$ minus the number of
+letters $\mi$ among its first $t$ letters.
 
-Let $\sigma$ be a nonempty balanced word of length $m$, let $i_1<\dots<i_{m/2}$ be the positions of its letters $\pl$ and
-$j_1<\dots<j_{m/2}$ those of its letters $\mi$.  The \emph{path} of $\sigma$ is the sequence
+We associate a path and a piece with each nonempty balanced word.  For a balanced word $\sigma$ of length $m>0$, let
+$i_1<\dots<i_{m/2}$ be the positions of its letters $\pl$ and $j_1<\dots<j_{m/2}$ those of its letters $\mi$.
+\begin{itemize}
+\item The \emph{path} of $\sigma$ is the sequence
 \[
-P_\sigma=(v_1,\dots,v_m)=(i_1,j_1,i_2,j_2,\dots,i_{m/2},j_{m/2}),
+\mathrm{path}(\sigma)=(\alpha_1,\dots,\alpha_m)=(i_1,j_1,i_2,j_2,\dots,i_{m/2},j_{m/2}),
 \]
-a Hamiltonian path on $[m]$.  If $\sigma\in\cD_m$ then $v_1=1$ and $v_m=m$.
-
-Let $V_m=\{a_1,\dots,a_m,b_1,\dots,b_m\}$.  A \emph{cell} $(x,y)\in[m]^2$ is identified with the edge $a_xb_y$ of the
-complete bipartite graph between $\{a_x\}$ and $\{b_y\}$, and a set $C\subseteq[m]^2$ with the graph $(V_m,C)$.  The
-\emph{piece} of $\sigma$ is
+a Hamiltonian path on $[m]$.  Its \emph{links} are the pairs $\{\alpha_i,\alpha_{i+1}\}$, $1\le i<m$.  If
+$\sigma\in\cD_m$ then $\alpha_1=1$ and $\alpha_m=m$.
+\item The \emph{piece} of $\sigma$ consists of the two \emph{cells} $(\alpha_i,\alpha_{i+1})$ and $(\alpha_{i+1},\alpha_i)$
+of every link, so that
 \[
-R_\sigma=\{(v_\ell,v_{\ell+1}),\,(v_{\ell+1},v_\ell):1\le\ell<m\}\subseteq[m]^2 .
+R_\sigma=\{(\alpha_i,\alpha_{i+1}),\,(\alpha_{i+1},\alpha_i):1\le i<m\}\subseteq[m]^2 .
 \]
-For a set $C$ of cells and an integer $s$ we write $C+s=\{(x+s,y+s):(x,y)\in C\}$.
+\end{itemize}
+A \emph{cell}, usually denoted by $c$, is a pair $(i,j)\in[m]^2$.  The \emph{nodes} are the elements of
+$V_m=\{a_1,\dots,a_m,b_1,\dots,b_m\}$, and the \emph{end nodes} of the cell $(i,j)$ are $a_i$ and $b_j$.  A set $C$ of cells determines the bipartite graph $(V_m,C)$, in
+which every cell $(i,j)\in C$ is an edge joining its end nodes $a_i$ and $b_j$.  For a set $C$ of cells, graph terms such
+as component, path, cycle and degree refer to the graph $(V_m,C)$.  We use the same terms for rooted and terminal graphs.  The \emph{characteristic vector}
+of $C$ is $\chi_C\in\{0,1\}^{[m]^2}$, with $\chi_C(c)=1$ for $c\in C$ and $\chi_C(c)=0$ otherwise.
+Sets of cells enter sums and differences only through their characteristic vectors.  Vectors are added coordinatewise.
+We denote a shift of the indices by $o$ using the superscript $+o$ as follows.
+\[
+C^{+o}=\{(i+o,j+o):(i,j)\in C\},\quad\mathrm{path}(\sigma)^{+o}=(\alpha_1+o,\dots,\alpha_m+o),\quad
+a^{+o}_i=a_{i+o},\ b^{+o}_i=b_{i+o}.
+\]
 
 \begin{lemma}[Two paths]\label{lem:twopaths}
-Let $\sigma$ be a nonempty balanced word of length $m$ with path $(v_1,\dots,v_m)$.  The graph $(V_m,R_\sigma)$ is the
-disjoint union of the two paths
+Let $\sigma$ be a nonempty balanced word of length $m$ with path $(\alpha_1,\dots,\alpha_m)$.  The graph
+$(V_m,R_\sigma)$ is the disjoint union of the two paths
 \[
-T_1(\sigma)=a_{v_1}\,b_{v_2}\,a_{v_3}\,b_{v_4}\cdots b_{v_m},\qquad T_2(\sigma)=b_{v_1}\,a_{v_2}\,b_{v_3}\,a_{v_4}\cdots a_{v_m},
+a_{\alpha_1}\,b_{\alpha_2}\,a_{\alpha_3}\,b_{\alpha_4}\cdots b_{\alpha_m}\qquad\text{and}\qquad
+b_{\alpha_1}\,a_{\alpha_2}\,b_{\alpha_3}\,a_{\alpha_4}\cdots a_{\alpha_m},
 \]
-which together contain every node of $V_m$.  In particular $|R_\sigma|=2m-2$, and for $\sigma\in\cD_m$ the path $T_1$ runs
-from $a_1$ to $b_m$ and $T_2$ from $b_1$ to $a_m$.
+the \emph{$a$-path} and the \emph{$b$-path} of $\sigma$, which together contain every node of $V_m$.  In particular
+$|R_\sigma|=2m-2$, and for $\sigma\in\cD_m$ the $a$-path runs from $a_1$ to $b_m$ and the $b$-path from $b_1$ to $a_m$.
 \end{lemma}
 
 \begin{proof}
-For $1\le\ell<m$ the two cells of the edge $v_\ell v_{\ell+1}$ are the edges $a_{v_\ell}b_{v_{\ell+1}}$ and
-$a_{v_{\ell+1}}b_{v_\ell}$.  If $\ell$ is odd, the first joins consecutive nodes of $T_1$ and the second consecutive
-nodes of $T_2$; if $\ell$ is even, it is the other way round.  Since $(v_1,\dots,v_m)$ is a permutation of $[m]$, the
-nodes $a_{v_1},b_{v_2},\dots$ of $T_1$ and $b_{v_1},a_{v_2},\dots$ of $T_2$ are distinct and together exhaust $V_m$, and
-the $2m-2$ cells are distinct.  The last statement follows from $v_1=1$ and $v_m=m$.
+For $1\le i<m$ the two cells of the link $\{\alpha_i,\alpha_{i+1}\}$ are the edges $a_{\alpha_i}b_{\alpha_{i+1}}$ and
+$a_{\alpha_{i+1}}b_{\alpha_i}$.  If $i$ is odd, the first joins consecutive nodes of the $a$-path and the second
+consecutive nodes of the $b$-path.  If $i$ is even, it is the other way round.  Since $(\alpha_1,\dots,\alpha_m)$ is a
+permutation of $[m]$, the nodes $a_{\alpha_1},b_{\alpha_2},\dots$ of the $a$-path and $b_{\alpha_1},a_{\alpha_2},\dots$ of
+the $b$-path are distinct and
+together exhaust $V_m$, and the $2m-2$ cells are distinct.  The last statement follows from $\alpha_1=1$ and
+$\alpha_m=m$.
 \end{proof}
 
 \begin{lemma}[Concatenation]\label{lem:concat}
-Let $w=\sigma_1\sigma_2\cdots\sigma_k$ with nonempty balanced words $\sigma_i$, and let $s_i=|\sigma_1\cdots\sigma_{i-1}|$.
-Then $P_w$ is the concatenation of the sequences $s_i+P_{\sigma_i}$, $i=1,\dots,k$.  Consequently
+Let $w=\sigma_1\sigma_2\cdots\sigma_\ell$ with nonempty balanced words $\sigma_i$, the \emph{factors} of $w$, and let
+$o_i=|\sigma_1\cdots\sigma_{i-1}|$ for $1\le i\le\ell+1$.  Thus $o_i$ is the \emph{offset} of $\sigma_i$ for $i\le\ell$, and
+$o_{\ell+1}=|w|$.  Then $\mathrm{path}(w)$ is the concatenation of the sequences
+$\mathrm{path}(\sigma_i)^{+o_i}$, $i=1,\dots,\ell$.  Consequently
 \[
-R_w=\bigsqcup_{i=1}^k\bigl(R_{\sigma_i}+s_i\bigr)\ \sqcup\ \bigsqcup_{i=2}^k\{(f_i,l_{i-1}),(l_{i-1},f_i)\},
+R_w=\bigsqcup_{i=1}^\ell R^{+o_i}_{\sigma_i}\ \sqcup\ \bigsqcup_{i=2}^\ell\{(f_i,f'_{i-1}),(f'_{i-1},f_i)\},
 \]
-where $f_i$ and $l_i$ are $s_i$ plus the first and the last entry of $P_{\sigma_i}$.  If $\sigma_i\in\cD_{m_i}$ then
-$f_i=s_i+1$ and $l_i=s_i+m_i$.
+where $f_i$ and $f'_i$ are $o_i$ plus the first and the last entry of $\mathrm{path}(\sigma_i)$.  If $\sigma_i\in\cD_{m_i}$ then
+$f_i=o_i+1$ and $f'_i=o_i+m_i$.
 \end{lemma}
 
 \begin{proof}
-The word $\sigma_1\cdots\sigma_{i-1}$ contains $s_i/2$ letters $\pl$ and $s_i/2$ letters $\mi$.  Hence the letters
-$\pl$ of $\sigma_i$ are the $(s_i/2+1)$-st to $(s_{i+1}/2)$-th letters $\pl$ of $w$, and likewise for $\mi$, so the
-entries $s_i+1,\dots,s_{i+1}$ of $P_w$ are $s_i+P_{\sigma_i}$.  The formula for $R_w$ lists the cells of the edges inside
-each block and of the $k-1$ edges joining consecutive blocks.
+The word $\sigma_1\cdots\sigma_{i-1}$ contains $o_i/2$ letters $\pl$ and $o_i/2$ letters $\mi$.  Hence the letters
+$\pl$ of $\sigma_i$ are the $(o_i/2+1)$-st to $(o_{i+1}/2)$-th letters $\pl$ of $w$, and likewise for $\mi$, so the
+entries $o_i+1,\dots,o_{i+1}$ of $\mathrm{path}(w)$ are $\mathrm{path}(\sigma_i)^{+o_i}$.  The formula for $R_w$ lists the cells of the links
+inside each factor and of the $\ell-1$ links joining consecutive factors.
 \end{proof}
 
 \subsection{Assignments and the matroid}
-A \emph{rooted graph} is a finite multigraph $G$ without loops together with a set of \emph{roots} $\rho\subseteq V(G)$.
-An \emph{assignment} is a bijection $\phi:E(G)\to V(G)\setminus\rho$ such that $\phi(e)$ is an endpoint of $e$ for every
-edge $e$.  For a connected component $K$ let $e(K)=|V(K)\cap\rho|$ and let $g(K)=|E(K)|-|V(K)|+1\ge0$ be its cycle rank.
+A \emph{rooted graph} is a finite multigraph $H$ without loops together with a set of \emph{roots} $\rho\subseteq V(H)$.
+An \emph{assignment} is a bijection $\phi:E(H)\to V(H)\setminus\rho$ that maps every edge to one of its endpoints.  For a
+connected component $Y$ let $e(Y)=|V(Y)\cap\rho|$ be its number of roots and $g(Y)=|E(Y)|-|V(Y)|+1\ge0$ its cycle
+rank.
 
 \begin{lemma}[Assignment criterion]\label{lem:assign}
-A rooted graph has an assignment if and only if every component $K$ satisfies $e(K)+g(K)=1$.
+A rooted graph has an assignment if and only if every component $Y$ satisfies $e(Y)+g(Y)=1$.
 \end{lemma}
 
 \begin{proof}
-An assignment maps the edges of a component $K$ bijectively onto the non-root nodes of $K$, so
-$|E(K)|=|V(K)|-e(K)$, that is, $e(K)+g(K)=1$.  Conversely, if $e(K)=1$ and $g(K)=0$, then $K$ is a tree with one root;
-assign every edge to its endpoint farther from the root.  If $e(K)=0$ and $g(K)=1$, then $K$ has exactly one cycle;
-assign the cycle edges around the cycle and every other edge to its endpoint farther from the cycle.  In both cases every
+An assignment maps the edges of a component $Y$ bijectively onto the non-root nodes of $Y$, so
+$|E(Y)|=|V(Y)|-e(Y)$, that is, $e(Y)+g(Y)=1$.  Conversely, if $e(Y)=1$ and $g(Y)=0$, then $Y$ is a tree with one root.  Assign every edge to its endpoint farther from the root.  If $e(Y)=0$ and $g(Y)=1$, then $Y$ has exactly one cycle.  Assign the cycle edges around the cycle and every other edge to its endpoint farther from the cycle.  In both cases every
 non-root node receives exactly one edge.
 \end{proof}
 
 \begin{definition}[The matroid $M_n$]\label{def:Mn}
 A set $B\subseteq[n]^2$ is a \emph{basis} of $M_n$ if the rooted graph $(V_n,B)$ with roots $\{b_1,a_n\}$ has an
-assignment.  (These are the bases of the transversal matroid on $[n]^2$ presented by the neighbourhoods of the nodes of
-$V_n\setminus\{b_1,a_n\}$; we only use the definition.)  Every basis has $2n-2$ cells.
+assignment.  These are the bases of the transversal matroid presented by the neighbourhoods of the nodes of
+$V_n\setminus\{b_1,a_n\}$.  The matching that assigns $(i,1)$ to $a_i$ for $i<n$ and
+$(n,j)$ to $b_j$ for $j>1$ shows that its rank is $2n-2$.
 \end{definition}
 
-By Lemma~\ref{lem:twopaths}, a piece $R_w$ ($w\in\cD_n$) is not a basis: $T_1(w)$ is a tree without roots.
+By Lemma~\ref{lem:twopaths} the $a$-path of $w\in\cD_n$ is a tree component of $(V_n,R_w)$
+without roots.  Thus $R_w$ is never a basis of $M_n$.
 
-\subsection{\texorpdfstring{Switching potentials and common-$Q$ families}{Switching potentials and common-Q families}}
+\subsection{Switching potentials and exchange families}
 
 \begin{definition}[(S)-systems]\label{def:S}
-Let $\cF\subseteq\cD_n$.  A \emph{switching potential system}, or \emph{(S)-system}, on $\cF$ is a family
-$(p_w)_{w\in\cF}$ of vectors in $\{-1,0,1\}^{[n]^2}$ such that for all distinct $v,w\in\cF$ at least one of the
-directions $v\to w$ and $w\to v$ is \emph{valid}, where $v\to w$ is valid if $\chi_{R_v}+p_v-p_w$ is the characteristic
-vector of a basis of $M_n$.  It is \emph{transitive} with respect to a linear order $w_1\prec\dots\prec w_N$ of $\cF$ if
+Let $\cF\subseteq\cD_n$.  A \emph{switching potential system}, or \emph{(S)-system} for short (S for switching), on
+$\cF$ is a family $(p_w)_{w\in\cF}$ of vectors in $\{-1,0,1\}^{[n]^2}$, the \emph{potentials}, such that for all distinct
+$x,y\in\cF$ at least one of the directions $x\to y$ and $y\to x$ is \emph{valid}, where $x\to y$ is valid if
+$\chi_{R_x}+p_x-p_y$ is the characteristic vector of a basis of $M_n$.  It is \emph{transitive} with respect to a linear order $w_1\prec\dots\prec w_N$ of $\cF$ if
 $w_i\to w_j$ is valid for all $i<j$.
 \end{definition}
 
-\begin{definition}[Common-$Q$ families and blocks]\label{def:commonQ}
-Let $L\subseteq[n]^2$.  For words $x,y$ put $B_{xy}=(R_x\cap L)\sqcup(R_y\setminus L)$.  A family $\cF\subseteq\cD_n$ is
-a \emph{common-$Q$ family} for $L$ if for all distinct $x,y\in\cF$ at least one of $B_{xy}$, $B_{yx}$ is a basis of $M_n$.
-It is a \emph{common-$Q$ block} if moreover there is a linear order $x_1\prec\dots\prec x_m$ of $\cF$ with $B_{x_ix_j}$ a
-basis for all $i<j$.  We write $\hM(n)$ and $M(n)$ for the largest size of a common-$Q$ family and of a common-$Q$ block
-in $\cD_n$; clearly $M(n)\le\hM(n)$.
+\begin{definition}[Selectors, exchange families and chains]\label{def:exchange}
+A \emph{selector} is a set $L\subseteq[n]^2$ of cells.  For words $x,y$ the \emph{exchange}
+$B^L_{xy}=(R_x\cap L)\sqcup(R_y\setminus L)$ consists of the cells of $R_x$ selected by $L$ and the cells of $R_y$ not
+selected by $L$.  When $L$ is fixed we write $B_{xy}$, and when $x$ and $y$ are written with several letters we separate
+them by a comma.  A family $\cF\subseteq\cD_n$ is an \emph{exchange family} for $L$ if
+for all distinct $x,y\in\cF$ at least one of $B_{xy}$, $B_{yx}$ is a basis of $M_n$.  It is an \emph{exchange chain} for
+$L$ if moreover there is a linear order $\prec$ of $\cF$ such that $B_{xy}$ is a basis whenever $x\prec y$.  For a family
+$\mathcal A\subseteq\cD_n$ we write $\EF(\mathcal A)$ and $\EC(\mathcal A)$ for the largest size of an exchange family and
+of an exchange chain (for some selector) contained in $\mathcal A$, and $\EF(n)=\EF(\cD_n)$, $\EC(n)=\EC(\cD_n)$.  Clearly
+$\EC\le\EF$.  The families $\cP_{8,q}$ of Section~\ref{sec:thresholds} give $\EF_8(q)=\EF(\cP_{8,q})$ and
+$\EC_8(q)=\EC(\cP_{8,q})$.
 \end{definition}
 
-\begin{remark}\label{rem:commonQ}
-With $p_w=-\chi_{R_w\cap L}$ one has $\chi_{R_v}+p_v-p_w=\chi_{(R_w\cap L)\sqcup(R_v\setminus L)}=\chi_{B_{wv}}$.  Hence
-common-$Q$ families for $L$ are exactly the families carrying an (S)-system of this form, and common-$Q$ blocks are those
-carrying such a system that is transitive (for the reversed order).
+\begin{remark}\label{rem:selectorform}
+Potentials on $\cF$ have \emph{selector form} if $p_w=\bar p-\chi_{R_w\setminus L}$ with a vector $\bar p$
+and a selector $L$ that do not depend on $w$.  Here $\bar p$ is chosen so that
+$p_w\in\{-1,0,1\}^{[n]^2}$ for every $w\in\cF$.  The choice $\bar p=0$ always satisfies this condition.
+Since $\bar p$ cancels and $R_x\cap L$ and $R_y\setminus L$ are disjoint, we have
+\[
+\chi_{R_x}+p_x-p_y=\chi_{R_x}-\chi_{R_x\setminus L}+\chi_{R_y\setminus L}=\chi_{R_x\cap L}+\chi_{R_y\setminus L}
+=\chi_{B_{xy}} .
+\]
+Thus $x\to y$ is valid exactly when the exchange $B_{xy}$ is a basis.  Hence exchange families for $L$ are exactly the
+families carrying an (S)-system of this form, and exchange chains for $L$ are those carrying such a system that is
+transitive for the same order.
 \end{remark}
 
 % ===========================================================================
-\section{Thresholds and the reduction to product families}\label{sec:thresholds}
+\section{\texorpdfstring{Thresholds and the reduction to the families $\cP^{(r)}_{8,q}$}{Thresholds and the reduction to concatenated windows}}\label{sec:thresholds}
 
-In this section $\cF=\{w_1\prec\dots\prec w_N\}\subseteq\cD_n$ carries a transitive (S)-system, and $r_i=\chi_{R_{w_i}}$.
+In this section $\cF=\{w_1\prec\dots\prec w_N\}\subseteq\cD_n$ is nonempty and carries a transitive (S)-system with potentials
+$p_{w_1},\dots,p_{w_N}$.  The value $\chi_{R_{w_i}}(c)\in\{0,1\}$ indicates whether the cell $c$ lies in the piece of $w_i$.
 
 \begin{lemma}[Normalization]\label{lem:normal}
-For every cell $c$, $\max_ip_i(c)-\min_ip_i(c)\le1$.  Subtracting $\min_ip_i(c)$ from every $p_i(c)$ gives a transitive
+For every cell $c$, $\max_ip_{w_i}(c)-\min_ip_{w_i}(c)\le1$.  Subtracting $\min_ip_{w_i}(c)$ from every $p_{w_i}(c)$ gives a transitive
 (S)-system with all potentials in $\{0,1\}^{[n]^2}$.
 \end{lemma}
 
 \begin{proof}
-If $w_i\to w_j$ is valid then $r_i(c)+p_i(c)-p_j(c)\in\{0,1\}$ with $r_i(c)\in\{0,1\}$, so $|p_i(c)-p_j(c)|\le1$.  Every
-pair has a valid direction, which gives the first claim.  Validity depends only on the differences $p_i-p_j$, which do
+If $w_i\to w_j$ is valid then $\chi_{R_{w_i}}(c)+p_{w_i}(c)-p_{w_j}(c)\in\{0,1\}$ with $\chi_{R_{w_i}}(c)\in\{0,1\}$, so $|p_{w_i}(c)-p_{w_j}(c)|\le1$.  Every
+pair has a valid direction, which gives the first claim.  Validity depends only on the differences $p_{w_i}-p_{w_j}$, which do
 not change when the same vector is subtracted from all potentials.
 \end{proof}
 
-From now on $p_i\in\{0,1\}^{[n]^2}$.
+From now on all potentials lie in $\{0,1\}^{[n]^2}$.
 
 \begin{lemma}[Thresholds]\label{lem:threshold}
-For every cell $c$ there are a threshold $t_c\in\{1,\dots,N+1\}$ and a bit $\varepsilon_c\in\{0,1\}$ with $p_i(c)=1-r_i(c)$
-for $i<t_c$ and $p_i(c)=\varepsilon_c$ for $i\ge t_c$.  One may take $t_c$ to be the least $i$ with $p_i(c)=r_i(c)$ (and
-$N+1$ if there is none).
+For every cell $c$ there are a threshold $\theta_c\in\{1,\dots,N+1\}$ and a bit $\varepsilon_c\in\{0,1\}$ with
+$p_{w_i}(c)=1-\chi_{R_{w_i}}(c)$ for $i<\theta_c$ and $p_{w_i}(c)=\varepsilon_c$ for $i\ge\theta_c$.  One may take $\theta_c$ to be the least
+$i$ with $p_{w_i}(c)=\chi_{R_{w_i}}(c)$ (and $N+1$ if there is none).
 \end{lemma}
 
 \begin{proof}
-Fix $c$ and let $i<j$.  Since $r_i(c)+p_i(c)-p_j(c)\in\{0,1\}$, we have $p_i(c)\le p_j(c)$ if $r_i(c)=1$ and
-$p_i(c)\ge p_j(c)$ if $r_i(c)=0$.  Hence if $p_i(c)=r_i(c)$, then $p_j(c)=p_i(c)$ for all $j>i$.  With $t_c$ the least
-$i$ with $p_i(c)=r_i(c)$ and $\varepsilon_c=p_{t_c}(c)$, the potentials have the stated form, since $p_i(c)\ne r_i(c)$,
-that is $p_i(c)=1-r_i(c)$, for $i<t_c$.
+Fix $c$ and let $i<j$.  Since $\chi_{R_{w_i}}(c)+p_{w_i}(c)-p_{w_j}(c)\in\{0,1\}$, we have $p_{w_i}(c)\le p_{w_j}(c)$ if $\chi_{R_{w_i}}(c)=1$ and
+$p_{w_i}(c)\ge p_{w_j}(c)$ if $\chi_{R_{w_i}}(c)=0$.  Hence if $p_{w_i}(c)=\chi_{R_{w_i}}(c)$, then $p_{w_j}(c)=p_{w_i}(c)$ for all $j>i$.  With $\theta_c$ the
+least $i$ with $p_{w_i}(c)=\chi_{R_{w_i}}(c)$ (and $\theta_c=N+1$ if there is none), and $\varepsilon_c=p_{w_{\theta_c}}(c)$ if
+$\theta_c\le N$ and $\varepsilon_c=0$ if $\theta_c=N+1$, the potentials have the stated form, since
+$p_{w_i}(c)\ne \chi_{R_{w_i}}(c)$, that is $p_{w_i}(c)=1-\chi_{R_{w_i}}(c)$, for $i<\theta_c$.
 \end{proof}
 
 \begin{proposition}[Switching formula]\label{prop:switch}
-Put $L_i=\{c:t_c\le i\}$ and $Z=\{c:\varepsilon_c=0\}$.  For $i<j$, the vector $r_i+p_i-p_j$ is the characteristic
-vector of
+Put $L^{(i)}=\{c:\theta_c\le i\}$ and $Z=\{c:\varepsilon_c=0\}$.  For $i<j$, the vector $\chi_{R_{w_i}}+p_{w_i}-p_{w_j}$ is the
+characteristic vector of the set
 \[
-(R_{w_i}\cap L_i)\ \sqcup\ \bigl(Z\cap(L_j\setminus L_i)\bigr)\ \sqcup\ (R_{w_j}\setminus L_j).
+(R_{w_i}\cap L^{(i)})\ \sqcup\ \bigl(Z\cap(L^{(j)}\setminus L^{(i)})\bigr)\ \sqcup\ (R_{w_j}\setminus L^{(j)}).
 \]
-In particular, if $L_i=L$ for all $i$ in an interval $J$ of indices, then $\{w_i:i\in J\}$ is a common-$Q$ block for $L$.
+In particular, if $L^{(i)}=L$ for all $i$ in an interval $I$ of indices, then $\{w_i:i\in I\}$ is an exchange chain for
+$L$, and on it the potentials have the selector form $p_{w_i}=\bar p-\chi_{R_{w_i}\setminus L}$ of
+Remark~\ref{rem:selectorform}, with $\bar p(c)=\varepsilon_c$ for $c\in L$ and $\bar p(c)=1$ otherwise.
 \end{proposition}
 
 \begin{proof}
-Let $i<j$ and let $c$ be a cell.  If $t_c\le i$ then $p_i(c)=p_j(c)=\varepsilon_c$ and the value is $r_i(c)$.  If
-$i<t_c\le j$ then $p_i(c)=1-r_i(c)$ and $p_j(c)=\varepsilon_c$, and the value is $1-\varepsilon_c$.  If $t_c>j$ then
-$p_i(c)=1-r_i(c)$ and $p_j(c)=1-r_j(c)$, and the value is $r_j(c)$.  For the last statement, $L_j\setminus L_i=\emptyset$
-when $i<j$ lie in $J$, so $r_i+p_i-p_j$ is the characteristic vector of $(R_{w_i}\cap L)\sqcup(R_{w_j}\setminus L)$,
-which is a basis because $w_i\to w_j$ is valid.
+Let $i<j$ and let $c$ be a cell.  If $\theta_c\le i$ then $p_{w_i}(c)=p_{w_j}(c)=\varepsilon_c$ and the value of $\chi_{R_{w_i}}+p_{w_i}-p_{w_j}$ at $c$
+is $\chi_{R_{w_i}}(c)$.  If $i<\theta_c\le j$ then $p_{w_i}(c)=1-\chi_{R_{w_i}}(c)$ and $p_{w_j}(c)=\varepsilon_c$, and the value is $1-\varepsilon_c$.  If
+$\theta_c>j$ then $p_{w_i}(c)=1-\chi_{R_{w_i}}(c)$ and $p_{w_j}(c)=1-\chi_{R_{w_j}}(c)$, and the value is $\chi_{R_{w_j}}(c)$.  For the last statement,
+$L^{(j)}\setminus L^{(i)}=\emptyset$ when $i<j$ lie in $I$, so $\chi_{R_{w_i}}+p_{w_i}-p_{w_j}$ is the characteristic vector of
+$(R_{w_i}\cap L)\sqcup(R_{w_j}\setminus L)=B^L_{w_iw_j}$, which is therefore a basis because $w_i\to w_j$ is valid.
 \end{proof}
 
-\begin{lemma}[Few blocks]\label{lem:fewblocks}
-Let $s=|\bigcup_{i}R_{w_i}|$.  The sequence $w_1,\dots,w_N$ splits into at most $2s+1$ consecutive intervals on each of
-which $L_i$ is constant; each of them is a common-$Q$ block.
+\begin{lemma}[Few chains]\label{lem:fewchains}
+Let $U=\bigcup_{i}R_{w_i}$.  The sequence $w_1,\dots,w_N$ splits into at most $2|U|+1$ consecutive intervals on each of
+which $L^{(i)}$ is constant.  Each of them is an exchange chain.
 \end{lemma}
 
 \begin{proof}
-Take $t_c$ minimal as in Lemma~\ref{lem:threshold}.  The set $L_i$ changes between $i-1$ and $i$ only if $i=t_c$ for some
-cell $c$ with $2\le t_c\le N$; it suffices to show that at most $2s$ cells have $2\le t_c\le N$.  At most $s$ of them lie
-in $U=\bigcup_iR_{w_i}$.  Let $c\notin U$, so $r_i(c)=0$ for all $i$.  If $2\le t_c\le N$, then $p_1(c)=1-r_1(c)=1$ and
-$p_N(c)=\varepsilon_c=p_{t_c}(c)=r_{t_c}(c)=0$; if $t_c=1$ or $t_c=N+1$, then $p_1(c)=p_N(c)$.  Hence the number $h$ of
-cells $c\notin U$ with $2\le t_c\le N$ equals $\sum_{c\notin U}(p_1(c)-p_N(c))$.  On the other hand $w_1\to w_N$ is
-valid, so $r_1+p_1-p_N$ is the characteristic vector of a basis; both this basis and $R_{w_1}$ have $2n-2$ cells, whence
-$\sum_c(p_1(c)-p_N(c))=0$.  Therefore $h=\sum_{c\in U}(p_N(c)-p_1(c))\le s$.  The last statement is
-Proposition~\ref{prop:switch}.  (If $N=1$ there is nothing to prove.)
+The case $N=1$ is immediate.  Let $N\ge2$ and take $\theta_c$ minimal as in Lemma~\ref{lem:threshold}.  The set $L^{(i)}$ changes between $i-1$ and $i$ only if
+$i=\theta_c$ for some cell $c$ with $2\le\theta_c\le N$.  It suffices to show that at most $2|U|$ cells have
+$2\le\theta_c\le N$.  At most $|U|$ of them lie in $U$.  Let $c\notin U$, so $\chi_{R_{w_i}}(c)=0$ for all $i$.  If
+$2\le\theta_c\le N$, then $p_{w_1}(c)=1-\chi_{R_{w_1}}(c)=1$ and $p_{w_N}(c)=\varepsilon_c=p_{w_{\theta_c}}(c)=\chi_{R_{w_{\theta_c}}}(c)=0$.  If
+$\theta_c=1$ or $\theta_c=N+1$, then $p_{w_1}(c)=p_{w_N}(c)$.  Hence the number of cells $c\notin U$ with $2\le\theta_c\le N$
+equals $\sum_{c\notin U}(p_{w_1}(c)-p_{w_N}(c))$.  On the other hand $w_1\to w_N$ is valid, so $\chi_{R_{w_1}}+p_{w_1}-p_{w_N}$ is the
+characteristic vector of a basis.  Both this basis and $R_{w_1}$ have $2n-2$ cells, whence $\sum_c(p_{w_1}(c)-p_{w_N}(c))=0$.
+Therefore that number equals $\sum_{c\in U}(p_{w_N}(c)-p_{w_1}(c))\le|U|$.  The last statement is
+Proposition~\ref{prop:switch}.
 \end{proof}
 
-For $0\le t\le3$ and $q\ge1$ let
+For $0\le r\le3$ and $q\ge1$ let
 \[
-\cP^{(t)}_{8,q}=\bigl\{(\pl\mi)^t\,u_1u_2\cdots u_q:\ u_1,\dots,u_q\in\cD_8\bigr\}\subseteq\cD_{8q+2t},
+\cP^{(r)}_{8,q}=\bigl\{(\pl\mi)^r\,x_1x_2\cdots x_q:\ x_1,\dots,x_q\in\cD_8\bigr\}\subseteq\cD_{8q+2r},
 \]
-and $\cP_{8,q}=\cP^{(0)}_{8,q}$.  Let $U_8=\bigcup_{u\in\cD_8}R_u$; a direct enumeration of the twenty words of $\cD_8$
+and $\cP_{8,q}=\cP^{(0)}_{8,q}$.  Let $U_8=\bigcup_{u\in\cD_8}R_u$.  A direct enumeration of the twenty words of $\cD_8$
 gives $|U_8|=44$.
 
 \begin{lemma}\label{lem:Ucount}
-$\bigl|\bigcup_{w\in\cP^{(t)}_{8,q}}R_w\bigr|=44q+2(q-1)+4t$.
+$\bigl|\bigcup_{w\in\cP^{(r)}_{8,q}}R_w\bigr|=44q+2(q-1)+4r$.
 \end{lemma}
 
 \begin{proof}
-Apply Lemma~\ref{lem:concat} to $w=(\pl\mi)^t\,u_1\cdots u_q$ (the first block is omitted if $t=0$).  The path of
-$(\pl\mi)^t$ is $1,2,\dots,2t$, which contributes $2(2t-1)$ cells, and the edge joining it to $u_1$ contributes two
-more.  The windows contribute $R_{u_k}+2t+8(k-1)$, whose union over $u_k\in\cD_8$ is $U_8+2t+8(k-1)$, and the $q-1$ edges
-between consecutive windows contribute two cells each.  These sets are pairwise disjoint and do not depend on the words
-$u_k$, except for the window parts.
+Apply Lemma~\ref{lem:concat} to $w=(\pl\mi)^r\,x_1\cdots x_q$ (the factor $(\pl\mi)^r$ is omitted if $r=0$).  For $r>0$ the path
+of $(\pl\mi)^r$ is $1,2,\dots,2r$, which contributes $2(2r-1)$ cells, and the link joining it to $x_1$ contributes two
+more.  Thus the contribution from the prefix and its link is $4r$ in all cases.
+The factors $x_j$ contribute $R^{+(2r+8(j-1))}_{x_j}$, whose union over $x_j\in\cD_8$ is $U^{+(2r+8(j-1))}_8$, and
+the $q-1$ links between consecutive factors $x_j$ contribute two cells each.  These sets are pairwise disjoint and do not
+depend on the words $x_j$, except for the parts $R^{+(2r+8(j-1))}_{x_j}$.
 \end{proof}
 
 \begin{corollary}[Reduction]\label{cor:reduction}
-If $\cD_n$ has a transitive (S)-system and $n=8q+2t$ with $q\ge1$ and $0\le t\le3$, then $\cP^{(t)}_{8,q}$ contains a
-common-$Q$ block with at least $20^q/(92q+8t-3)$ members.
+If $\cD_n$ has a transitive (S)-system and $n=8q+2r$ with $q\ge1$ and $0\le r\le3$, then $\cP^{(r)}_{8,q}$ contains an
+exchange chain with at least $20^q/(92q+8r-3)$ words.
 \end{corollary}
 
 \begin{proof}
 The restriction of a transitive (S)-system to a subfamily, with the induced order, is a transitive (S)-system, since all
-conditions concern pairs.  By Lemmas~\ref{lem:normal} and~\ref{lem:fewblocks} and Lemma~\ref{lem:Ucount}, the $20^q$
-members of $\cP^{(t)}_{8,q}$ split into at most $2(44q+2(q-1)+4t)+1=92q+8t-3$ common-$Q$ blocks, and one of them has at
-least $20^q/(92q+8t-3)$ members.
+conditions concern pairs.  By Lemmas~\ref{lem:normal} and~\ref{lem:fewchains} and Lemma~\ref{lem:Ucount}, the $20^q$
+words of $\cP^{(r)}_{8,q}$ split into at most $2(44q+2(q-1)+4r)+1=92q+8r-3$ exchange chains, and one of them has at
+least $20^q/(92q+8r-3)$ words.
 \end{proof}
 
 % ===========================================================================
@@ -416,945 +433,867 @@ least $20^q/(92q+8t-3)$ members.
 \subsection{Window configurations and rails}
 
 \begin{definition}[Window configurations]\label{def:config}
-Let $w=\sigma_1\cdots\sigma_k\in\cD_n$ with nonempty balanced words $\sigma_i$, and let $W\subseteq\{1,\dots,k\}$ be a set
-of indices with $\sigma_i\in\cD_8$ for $i\in W$; these $\sigma_i$ are the \emph{windows}, the other $\sigma_i$ the
+Let $w=\sigma_1\cdots\sigma_\ell\in\cD_n$ with nonempty balanced factors $\sigma_i$, and let $W\subseteq\{1,\dots,\ell\}$
+be a set of indices with $\sigma_i\in\cD_8$ for $i\in W$.  These $\sigma_i$ are the \emph{windows}, the other $\sigma_i$ the
 \emph{fixed segments}.  The \emph{window configuration} $\cX=\cX(w,W)$ is the set of words obtained from $w$ by replacing
-each window by an arbitrary word of $\cD_8$.  All of them lie in $\cD_n$, and $\cX$ is in bijection with $\cD_8^{W}$; for
-$x\in\cX$ we write $x_i\in\cD_8$ for its $i$-th window.
+each window by an arbitrary word of $\cD_8$.  All of them lie in $\cD_n$, and $\cX$ is in bijection with $\cD_8^{W}$.  We
+number the windows $1,\dots,q$ from left to right ($q=|W|$), write $\hat o_j$ for the offset of window $j$ (the number of
+letters before it, equal to $o_i$ in Lemma~\ref{lem:concat} for the corresponding factor $\sigma_i$), and for $x\in\cX$ write $x_j\in\cD_8$ for its $j$-th window.
 \end{definition}
 
-For example, $\cP^{(t)}_{8,q}$ is the window configuration of $(\pl\mi)^t\,u_1\cdots u_q$ with the $q$ windows $u_i$.
+For example, $\cP^{(r)}_{8,q}$ is the window configuration of any of its words $(\pl\mi)^r\,x_1\cdots x_q$ with the $q$
+windows $x_j$.
 
-Let the windows be $\sigma_{i_1},\dots,\sigma_{i_q}$ with $i_1<\dots<i_q$, and let window $\sigma_{i_j}$ occupy the positions
-$s_j+1,\dots,s_j+8$.  Its \emph{terminals} are $a_{s_j+1},b_{s_j+1},a_{s_j+8},b_{s_j+8}$.  A node of $V_n$ is a
+Window $j$ occupies the positions $\hat o_j+1,\dots,\hat o_j+8$.  Its \emph{terminals} are
+$a_{\hat o_j+1},b_{\hat o_j+1},a_{\hat o_j+8},b_{\hat o_j+8}$.  A node of $V_n$ is a
 \emph{window node} if its index lies in a window.
 
 \begin{lemma}[Rails]\label{lem:rails}
-For $x\in\cX$,
+Suppose that $\cX$ has $q\ge1$ windows. For $x\in\cX$,
 \[
-R_x=F\ \sqcup\ \bigsqcup_{j=1}^q\bigl(R_{x_{i_j}}+s_j\bigr),
+R_x=R_{\mathrm{rail}}\ \sqcup\ \bigsqcup_{j=1}^qR^{+\hat o_j}_{x_j},
 \]
-where $F$ does not depend on $x$.  The edges of $F$ form $2q+2$ vertex-disjoint paths, the \emph{rails}, and the
-window nodes other than the terminals are isolated in $(V_n,F)$.  The rails are:
+where $R_{\mathrm{rail}}$ does not depend on $x$.  The graph $(V_n,R_{\mathrm{rail}})$ consists of $2q+2$ node-disjoint
+paths, the \emph{rails}, and of the window nodes other than the terminals, which are isolated.  The rails have the following endpoints.
 \begin{itemize}
-\item from $b_1$ to $b_{s_1+1}$ and from $a_1$ to $a_{s_1+1}$;
-\item for $1\le j<q$, from $a_{s_j+8}$ to $b_{s_{j+1}+1}$ and from $b_{s_j+8}$ to $a_{s_{j+1}+1}$;
-\item from $a_{s_q+8}$ to $a_n$ and from $b_{s_q+8}$ to $b_n$.
+\item the two \emph{end rails} at the left, from $b_1$ to $b_{\hat o_1+1}$ and from $a_1$ to $a_{\hat o_1+1}$.
+\item for $1\le j<q$, the two \emph{inner rails} from $a_{\hat o_j+8}$ to $b_{\hat o_{j+1}+1}$ and from $b_{\hat o_j+8}$
+to $a_{\hat o_{j+1}+1}$.
+\item the two end rails at the right, from $a_{\hat o_q+8}$ to $a_n$ and from $b_{\hat o_q+8}$ to $b_n$.
 \end{itemize}
 A rail may consist of a single node.  The internal nodes of the rails are exactly the nodes that are not window nodes and
 not among $a_1,b_1,a_n,b_n$.
 \end{lemma}
 
 \begin{proof}
-By Lemma~\ref{lem:concat}, $P_x$ is the concatenation of the shifted paths of the segments, and the window $\sigma_{i_j}$
-occupies the entries $s_j+1,\dots,s_j+8$ of $P_x$ with first entry $s_j+1$ and last entry $s_j+8$.  The cells of $R_x$
-outside $\bigsqcup_j(R_{x_{i_j}}+s_j)$ are the cells of the fixed segments and of the edges joining consecutive segments;
-the latter join an end of a segment to an end of the next, and the ends of windows do not depend on the window words.
-Hence $F$ does not depend on $x$.
+Write $x=\sigma_1(x)\cdots\sigma_\ell(x)$ with the factor boundaries of $w$ in
+Definition~\ref{def:config}.  By Lemma~\ref{lem:concat}, $\mathrm{path}(x)$ is the
+concatenation of the shifted paths $\mathrm{path}(\sigma_i(x))^{+o_i}$.
+Window $j$ occupies the entries $\hat o_j+1,\dots,\hat o_j+8$ of $\mathrm{path}(x)$, with first entry $\hat o_j+1$
+and last entry $\hat o_j+8$.  The cells of $R_x$ outside
+$\bigsqcup_jR^{+\hat o_j}_{x_j}$ are the cells of the fixed segments and of the links joining consecutive factors.
+The links join an end of a factor to an end of the next, and the ends of windows do not depend on the window words.
+Hence $R_{\mathrm{rail}}$ does not depend on $x$.
 
-By Lemma~\ref{lem:twopaths}, $T_1(x)=a_{v_1}b_{v_2}a_{v_3}\cdots$ and $T_2(x)=b_{v_1}a_{v_2}b_{v_3}\cdots$ for
-$P_x=(v_1,\dots,v_n)$.  Since $s_j$ is even, $T_1(x)$ passes through window $j$ as the shifted path $T_1(x_{i_j})+s_j$
-from $a_{s_j+1}$ to $b_{s_j+8}$, and $T_2(x)$ as $T_2(x_{i_j})+s_j$ from $b_{s_j+1}$ to $a_{s_j+8}$.  Removing these $2q$
-subpaths from the two paths $T_1(x)$ (from $a_1$ to $b_n$) and $T_2(x)$ (from $b_1$ to $a_n$) leaves exactly the rails
-listed, and their edges are the cells of $F$.
+By Lemma~\ref{lem:twopaths}, with $\mathrm{path}(x)=(\alpha_1,\dots,\alpha_n)$, the $a$-path of $x$ is
+$a_{\alpha_1}b_{\alpha_2}a_{\alpha_3}\cdots$ and the $b$-path is $b_{\alpha_1}a_{\alpha_2}b_{\alpha_3}\cdots$.  Since
+$\hat o_j$ is even, the $a$-path of $x$ passes through window $j$ as the $a$-path of $x_j$ shifted by $\hat o_j$, from
+$a_{\hat o_j+1}$ to $b_{\hat o_j+8}$, and the $b$-path of $x$ as the shifted $b$-path of $x_j$, from $b_{\hat o_j+1}$ to
+$a_{\hat o_j+8}$.  Removing these $2q$ subpaths from the $a$-path of $x$ (from $a_1$ to $b_n$) and from its $b$-path
+(from $b_1$ to $a_n$) leaves exactly the rails listed, and their edges are the cells of $R_{\mathrm{rail}}$.
 \end{proof}
 
 \subsection{Four-terminal states}
 
-A \emph{terminal graph} is a finite multigraph $G$ without loops together with four distinct nodes $\tau_1,\tau_2,\tau_3,
-\tau_4$, the \emph{terminals}.  A \emph{window graph} is the terminal graph $(V_8,C)$, $C\subseteq[8]^2$, with terminals
-$a_1,b_1,a_8,b_8$ in this order; in general a window of length $r$ has terminals $a_1,b_1,a_r,b_r$.
+A \emph{terminal graph} is a finite multigraph $\Lambda$ without loops together with four distinct nodes
+$\tau_1,\tau_2,\tau_3,\tau_4$, the \emph{terminals}.  A \emph{window graph} is the terminal graph $(V_8,C)$,
+$C\subseteq[8]^2$, with terminals $a_1,b_1,a_8,b_8$ in this order.  In general, for $C\subseteq[m]^2$ the window graph
+$(V_m,C)$ has the terminals $a_1,b_1,a_m,b_m$.  We specify $m$ together with $C$ and take $m=8$ for local exchanges unless stated otherwise.
 
 \begin{definition}[States]\label{def:state}
-The \emph{state} $\st(G)$ of a terminal graph is $\bot$ if $G$ has a component of cycle rank at least $2$, or a component
-that is a tree and contains no terminal.  Otherwise $\st(G)=(\pi,\gamma)$, where $\pi$ is the partition of $\{1,2,3,4\}$
-in which $k,l$ lie in the same block if $\tau_k,\tau_l$ lie in the same component, and $\gamma(\beta)\in\{0,1\}$ is the
-cycle rank of the component of the block $\beta$.  Let $\cS$ be the set of all such pairs $(\pi,\gamma)$, and
-$\cS_\bot=\cS\cup\{\bot\}$.  Since the Stirling numbers are $S(4,1),\dots,S(4,4)=1,7,6,1$,
+The \emph{state} $\st(\Lambda)$ of a terminal graph $\Lambda$ is $\bot$ if $\Lambda$ has a component of cycle rank at
+least $2$, or a component that is a tree and contains no terminal.  Otherwise $\st(\Lambda)=(\pi,\gamma)$, where $\pi$ is
+the partition of $\{1,2,3,4\}$ in which $i,j$ lie in the same block if $\tau_i,\tau_j$ lie in the same component, and
+$\gamma(B)\in\{0,1\}$ is the cycle rank of the component corresponding to the block $B\in\pi$.  The \emph{states} are $\bot$ and the
+pairs $(\pi,\gamma)$ that arise in this way.  We write $\cT_\bot$ for the set of all states and $\cT=\cT_\bot\setminus\{\bot\}$
+for the set of the pairs $(\pi,\gamma)$, which are exactly all partitions $\pi$ of $\{1,2,3,4\}$ with a bit $\gamma(B)$
+for every block $B\in\pi$ (Proposition~\ref{prop:monoid-structure}).  Since the Stirling numbers of the second kind are
+$\stirling41,\dots,\stirling44=1,7,6,1$,
 \[
-|\cS|=\textstyle\sum_kS(4,k)\,2^k=2+28+48+16=94,\qquad|\cS_\bot|=95.
+|\cT|=\textstyle\sum_{j=1}^4\stirling4j\,2^j=2+28+48+16=94,\qquad|\cT_\bot|=95.
 \]
-For $C\subseteq[r]^2$ we write $\st(C)$ for the state of the window graph $(V_r,C)$.
+For $C\subseteq[m]^2$ we write $\st(C)$ for the state of the window graph $(V_m,C)$.
 \end{definition}
 
-The \emph{gluing} $G\circ G'$ of terminal graphs $G,G'$ is their disjoint union together with the two edges
-$\tau_3\tau'_2$ and $\tau'_1\tau_4$ (the \emph{bridges}), with terminals $\tau_1,\tau_2,\tau'_3,\tau'_4$.  For window
-graphs this joins $a_r$ of the left window to $b_1$ of the right one and $a_1$ of the right window to $b_r$ of the left
+The \emph{gluing} $\Lambda\circ\Lambda'$ of terminal graphs $\Lambda,\Lambda'$ is their disjoint union together with the
+two edges
+$\tau_3\tau'_2$ and $\tau'_1\tau_4$ (the \emph{bridges}), with terminals $\tau_1,\tau_2,\tau'_3,\tau'_4$ (the \emph{outer}
+terminals).  For window
+graphs this joins $a_m$ of the left window to $b_1$ of the right one and $a_1$ of the right window to $b_m$ of the left
 one.
 
 \begin{definition}[Product and acceptance]\label{def:compose}
-For $s=(\pi,\gamma)$ and $s'=(\pi',\gamma')$ in $\cS$, let $H$ be the multigraph whose vertices are the blocks of $\pi$
-and of $\pi'$, with an edge between the block of $3$ in $\pi$ and the block of $2$ in $\pi'$ and an edge between the
-block of $4$ in $\pi$ and the block of $1$ in $\pi'$.  For a component $Y$ of $H$ put
-$g(Y)=\sum_{\beta\in Y}\gamma(\beta)+|E(Y)|-|V(Y)|+1$, and call $Y$ \emph{outer} if it contains the block of $1$ or of $2$
-in $\pi$, or the block of $3$ or of $4$ in $\pi'$.  Then $s\odot s'=\bot$ if some $g(Y)\ge2$, or if some $Y$ is not outer
-and $g(Y)=0$.  Otherwise $s\odot s'=(\pi'',\gamma'')$, where $\pi''$ is the partition of the outer positions
-$1,2$ (of $s$) and $3,4$ (of $s'$) induced by the components of $H$, and $\gamma''$ is given by $g$.  Finally
-$\bot\odot x=x\odot\bot=\bot$ for all $x\in\cS_\bot$.
+For $s=(\pi,\gamma)$ and $s'=(\pi',\gamma')$ in $\cT$, let $\Delta$ be the multigraph whose node set is the disjoint union of the set of blocks of
+$\pi$ and the set of blocks of $\pi'$ (a block of $\pi$ and a block of $\pi'$ are distinct nodes even if they are equal as
+subsets of $\{1,2,3,4\}$), with an edge between the block of $3$ in $\pi$ and the block of $2$ in $\pi'$ and an edge between the
+block of $4$ in $\pi$ and the block of $1$ in $\pi'$.  For a component $Y$ of $\Delta$ put
+$g_\Delta(Y)=\sum_{B\in V(Y)}\gamma_\ast(B)+|E(Y)|-|V(Y)|+1$, where $\gamma_\ast(B)=\gamma(B)$ for a block
+$B$ of $\pi$ and $\gamma_\ast(B)=\gamma'(B)$ for a block $B$ of $\pi'$ (by Lemma~\ref{lem:gluing} below, the cycle rank of the
+corresponding component of a glued graph), and call $Y$ \emph{outer} if it contains the block of $1$ or of $2$
+in $\pi$, or the block of $3$ or of $4$ in $\pi'$.  Then $s\odot s'=\bot$ if some $g_\Delta(Y)\ge2$, or if some $Y$ is not outer
+and $g_\Delta(Y)=0$.  Otherwise $s\odot s'=(\pi'',\gamma'')$, where $\pi''$ is the partition of the outer indices
+$1,2$ (of $s$) and $3,4$ (of $s'$) induced by the components of $\Delta$, and $\gamma''$ is given by $g_\Delta$.  Finally
+$\bot\odot s=s\odot\bot=\bot$ for all $s\in\cT_\bot$.
 
-A state $(\pi,\gamma)\in\cS$ is \emph{accepted} if $e(\beta)+\gamma(\beta)=1$ for every block $\beta$, where
-$e(\beta)=|\beta\cap\{2,3\}|$; the element $\bot$ is not accepted.  The \emph{excess} of $(\pi,\gamma)$ is
-$\omega(\pi,\gamma)=\sum_\beta\bigl(e(\beta)+\gamma(\beta)-1\bigr)$.
+A state $(\pi,\gamma)\in\cT$ is \emph{accepted} if $e(B)+\gamma(B)=1$ for every block $B\in\pi$, where
+$e(B)=|B\cap\{2,3\}|$ counts the roots $\tau_2,\tau_3$ in the block (Lemma~\ref{lem:accept}).  The element $\bot$
+is not accepted.  The \emph{excess} of $(\pi,\gamma)$ is
+$\omega(\pi,\gamma)=\sum_{B\in\pi}\bigl(e(B)+\gamma(B)-1\bigr)$.
 \end{definition}
 
 \begin{lemma}[Gluing]\label{lem:gluing}
-For terminal graphs $G,G'$ one has $\st(G\circ G')=\st(G)\odot\st(G')$.
+For terminal graphs $\Lambda,\Lambda'$ one has $\st(\Lambda\circ\Lambda')=\st(\Lambda)\odot\st(\Lambda')$.
 \end{lemma}
 
 \begin{proof}
-A component of $G$ or $G'$ without terminals is a component of $G\circ G'$ without outer terminals.  Every other
-component of $G\circ G'$ is the union of components of $G$ and $G'$ containing terminals, joined by bridges; if it
-consists of $p$ such components with cycle ranks $g_1,\dots,g_p$ joined by $c$ bridges, its cycle rank is
-$\sum g_i+c-p+1\ge\sum g_i$.
+A component of $\Lambda$ or $\Lambda'$ without terminals is a component of $\Lambda\circ\Lambda'$ without outer
+terminals.  Every other component of $\Lambda\circ\Lambda'$ is the union of components of $\Lambda$ and $\Lambda'$
+containing terminals, joined by bridges.  If it consists of $i$ such components with cycle ranks $g_1,\dots,g_i$ joined by
+$j$ bridges, its cycle rank is $g_1+\dots+g_i+j-i+1\ge g_1+\dots+g_i$.
 
-If $\st(G)=\bot$, either $G$ has a component of cycle rank at least $2$, which lies in a component of $G\circ G'$ of
-cycle rank at least $2$, or $G$ has a tree component without terminals, which remains such a component of $G\circ G'$.
-Hence $\st(G\circ G')=\bot$, and likewise if $\st(G')=\bot$.
+If $\st(\Lambda)=\bot$, either $\Lambda$ has a component of cycle rank at least $2$, which lies in a component of
+$\Lambda\circ\Lambda'$ of cycle rank at least $2$, or $\Lambda$ has a tree component without terminals, which remains such
+a component of $\Lambda\circ\Lambda'$.  Hence $\st(\Lambda\circ\Lambda')=\bot$, and likewise if $\st(\Lambda')=\bot$.
 
-Otherwise the components of $G$ and $G'$ without terminals are unicyclic and remain so.  The components containing
-terminals correspond to the blocks of $\pi$ and $\pi'$, and the way the bridges join them is the multigraph $H$ of
-Definition~\ref{def:compose}; the cycle rank of the component of $G\circ G'$ corresponding to a component $Y$ of $H$ is
-$g(Y)$.  A component of $G\circ G'$ violates the conditions of Definition~\ref{def:state} exactly when the corresponding
-$Y$ has $g(Y)\ge2$, or is not outer and has $g(Y)=0$; otherwise the outer terminals and the cycle ranks are recorded as in
+Otherwise the components of $\Lambda$ and $\Lambda'$ without terminals are unicyclic and remain so.  The components
+containing terminals correspond to the blocks of $\pi$ and $\pi'$, and the way the bridges join them is the multigraph
+$\Delta$ of Definition~\ref{def:compose}.  The cycle rank of the component of $\Lambda\circ\Lambda'$ corresponding to a
+component $Y$ of $\Delta$ is $g_\Delta(Y)$.  A component of $\Lambda\circ\Lambda'$ violates the conditions of Definition~\ref{def:state} exactly when the corresponding
+$Y$ has $g_\Delta(Y)\ge2$, or is not outer and has $g_\Delta(Y)=0$.  Otherwise the outer terminals and the cycle ranks are recorded as in
 Definition~\ref{def:compose}.
 \end{proof}
 
 \begin{proposition}[The monoid]\label{prop:monoid-structure}
-$(\cS_\bot,\odot)$ is a monoid with absorbing element $\bot$ and identity $s_0=(\{\{1,4\},\{2,3\}\},0)$.  For every
-$u\in\cD_r$ one has $\st(R_u)=s_0$.
+$(\cT_\bot,\odot)$ is a monoid with absorbing element $\bot$ and identity $\id=(\{\{1,4\},\{2,3\}\},0)$.  For every
+$u\in\cD_m$ one has $\st(R_u)=\id$.
 \end{proposition}
 
 \begin{proof}
-Every $s=(\pi,\gamma)\in\cS$ is the state of a terminal graph: join the terminals of each block by a path, and attach a
-triangle to one terminal of each block with $\gamma=1$.  Gluing of terminal graphs is associative (both
-$(G\circ G')\circ G''$ and $G\circ(G'\circ G'')$ are the disjoint union with the same four bridges), so
-Lemma~\ref{lem:gluing} gives associativity of $\odot$ on $\cS$; with $\bot$ it is immediate.  By
-Lemma~\ref{lem:twopaths}, $(V_r,R_u)$ consists of a path from $a_1$ to $b_r$ and a path from $b_1$ to $a_r$, so
-$\st(R_u)=s_0$.  Gluing a terminal graph $G$ to this graph on either side extends the components of the terminals of $G$
-by paths and creates no new component and no cycle; the new terminals take the places of the old ones, so
-$s_0\odot s=s\odot s_0=s$.
+To realize any $s=(\pi,\gamma)\in\cT$, join the terminals of each block by a path and attach a
+triangle to one terminal in each block $B$ with $\gamma(B)=1$.  Gluing of terminal graphs is associative (both
+$(\Lambda\circ\Lambda')\circ\Lambda''$ and $\Lambda\circ(\Lambda'\circ\Lambda'')$ are the disjoint union with the same
+four bridges), so Lemma~\ref{lem:gluing} gives associativity of $\odot$ on $\cT$.  With $\bot$ it is immediate.  By
+Lemma~\ref{lem:twopaths}, $(V_m,R_u)$ consists of a path from $a_1$ to $b_m$ and a path from $b_1$ to $a_m$, so
+$\st(R_u)=\id$.  Gluing a terminal graph $\Lambda$ to this graph on either side extends the components of the terminals of
+$\Lambda$ by paths and creates no new component and no cycle.  The new terminals take the places of the old ones, so
+$\id\odot s=s\odot\id=s$.
 \end{proof}
 
+By associativity, a product $s_1\odot\cdots\odot s_\ell$ of elements of $\cT_\bot$ needs no brackets.  We call $s_1,\dots,s_\ell$ its \emph{terms}.  We also write a state by listing its blocks, separated by vertical bars, with a bar over every
+block $B$ with $\gamma(B)=1$.  For example, $\id=14|23$, and $\ol1|2|3|\ol4$ is the state with four singleton
+blocks in which the blocks $\{1\}$ and $\{4\}$ have $\gamma=1$.
+
 \begin{lemma}[Acceptance]\label{lem:accept}
-A terminal graph $G$, with roots $\{\tau_2,\tau_3\}$, has an assignment if and only if $\st(G)$ is accepted.  In
-particular, $C\subseteq[r]^2$ is a basis of $M_r$ if and only if $\st(C)$ is accepted.
+A terminal graph $\Lambda$, with roots $\{\tau_2,\tau_3\}$, has an assignment if and only if $\st(\Lambda)$ is accepted.
+In particular, $C\subseteq[m]^2$ is a basis of $M_m$ if and only if $\st(C)$ is accepted.
 \end{lemma}
 
 \begin{proof}
-If $\st(G)=\bot$, some component has $g\ge2$ or is a tree without roots, so $e+g\ne1$ for it and
+If $\st(\Lambda)=\bot$, some component has $g\ge2$ or is a tree without roots, so $e+g\ne1$ for it and
 Lemma~\ref{lem:assign} gives no assignment.  Otherwise the components without terminals are unicyclic and satisfy
 $e+g=1$, and the condition of Lemma~\ref{lem:assign} for the components with terminals is exactly acceptance.  The
-second statement is the case of a window graph, whose roots $b_1,a_r$ are $\tau_2,\tau_3$.
+second statement is the case of a window graph, whose roots $b_1,a_m$ are $\tau_2,\tau_3$.
 \end{proof}
 
 \begin{proposition}[Product formula]\label{prop:product}
-Let $\cX$ be a window configuration with windows $1,\dots,q$ at offsets $s_1<\dots<s_q$, let $x,y\in\cX$, and let
-$L\subseteq[n]^2$.  For $j=1,\dots,q$ let $L_j=\{(a,b):(a+s_j,b+s_j)\in L,\ a,b\in[8]\}$ be the local column set of
-window $j$ and $C_j=(R_{x_j}\cap L_j)\sqcup(R_{y_j}\setminus L_j)$.  Then
+Let $\cX$ be a window configuration with $q\ge1$ windows at offsets $\hat o_1<\dots<\hat o_q$, let $x,y\in\cX$, and let
+$L\subseteq[n]^2$ be a selector.  For $j=1,\dots,q$ let $L_j=\{(i,i'):(i+\hat o_j,i'+\hat o_j)\in L,\ i,i'\in[8]\}$ be the
+\emph{local selector} of window $j$ and $C_j=(R_{x_j}\cap L_j)\sqcup(R_{y_j}\setminus L_j)$ the \emph{local exchange}.
+Then
 \[
-(R_x\cap L)\sqcup(R_y\setminus L)=F\ \sqcup\ \bigsqcup_{j=1}^q(C_j+s_j),
+B^L_{xy}=(R_x\cap L)\sqcup(R_y\setminus L)=R_{\mathrm{rail}}\ \sqcup\ \bigsqcup_{j=1}^qC^{+\hat o_j}_j,
 \]
 and this set is a basis of $M_n$ if and only if $\st(C_1)\odot\st(C_2)\odot\cdots\odot\st(C_q)$ is accepted.
 \end{proposition}
 
 \begin{proof}
-By Lemma~\ref{lem:rails}, $R_x=F\sqcup X$ and $R_y=F\sqcup Y$, where $X$ and $Y$ consist of cells with both coordinates
-in a common window.  Since $F\subseteq R_x\cap R_y$, every cell of $F$ lies in $(R_x\cap L)\sqcup(R_y\setminus L)$, and
-the cells inside window $j$ form $C_j+s_j$.  This proves the decomposition.
+By Lemma~\ref{lem:rails}, both $R_x$ and $R_y$ consist of $R_{\mathrm{rail}}$ and of cells with both coordinates in a
+common window.  Since $R_{\mathrm{rail}}\subseteq R_x\cap R_y$, every cell of $R_{\mathrm{rail}}$ lies in $B^L_{xy}$, and
+the cells of $B^L_{xy}$ inside window $j$ form $C^{+\hat o_j}_j$.  This proves the decomposition.
 
-Let $G$ be the rooted graph $(V_n,B)$, $B$ the set above, with roots $b_1,a_n$.  The cells incident with a node that is
-not a window node all lie in $F$, so by Lemma~\ref{lem:rails} such a node lies on exactly one rail and, unless it is an
-end of a rail, has degree $2$ in $G$.  Thus $G$ is obtained from the disjoint union of the window graphs
-$(V_8,C_j)$ (shifted) by joining consecutive windows by the inner rails, which are paths from $a_8$ of window $j$ to
+Let $H$ be the rooted graph $(V_n,B^L_{xy})$ with roots $b_1,a_n$.  The edges of $H$ at a node that is not a window
+node all lie in $R_{\mathrm{rail}}$, so by Lemma~\ref{lem:rails} such a node lies on exactly one rail and, unless it is an end of a rail,
+has degree $2$ in $H$.  Thus $H$ is obtained from the disjoint union of the window graphs
+$(V_8,C_j)$, shifted by $\hat o_j$, by joining consecutive windows by the inner rails, which are paths from $a_8$ of window $j$ to
 $b_1$ of window $j+1$ and from $b_8$ of window $j$ to $a_1$ of window $j+1$, and by attaching the four end rails as
-pendant paths, the roots $b_1$ and $a_n$ being the far ends of the end rails at $b_1$ of the first window and at $a_8$ of
-the last window.  Replacing every inner rail by a single edge and contracting every end rail onto its window terminal
-turns $G$ into the glued graph $G^\ast=G_1\circ G_2\circ\cdots\circ G_q$ of the window graphs $G_j=(V_8,C_j)$, with roots
+pendant paths, the roots $b_1$ and $a_n$ of $H$ being the far ends of the end rails at $b_{\hat o_1+1}$ and at $a_{\hat o_q+8}$.  Replacing every inner rail by a single edge and contracting every end rail onto its window terminal
+turns $H$ into the glued graph $\Lambda^\ast=\Lambda_1\circ\Lambda_2\circ\cdots\circ\Lambda_q$ of the window graphs
+$\Lambda_j=(V_8,C_j)$, with roots
 $\tau_2$ (the node $b_1$ of the first window) and $\tau_3$ (the node $a_8$ of the last window).  These operations are
-bijective on components and preserve $e+g$ for every component: subdividing an edge or attaching a pendant path adds as
+bijective on components and preserve $e+g$ in each component because subdividing an edge or attaching a pendant path adds as
 many edges as nodes, and a root at the end of a pendant path is replaced by the node at which the path is attached.  By
-Lemma~\ref{lem:assign}, $G$ has an assignment if and only if $G^\ast$ has one, and by Lemma~\ref{lem:accept} and
+Lemma~\ref{lem:assign}, $H$ has an assignment if and only if $\Lambda^\ast$ has one, and by Lemma~\ref{lem:accept} and
 Lemma~\ref{lem:gluing} this holds if and only if $\st(C_1)\odot\cdots\odot\st(C_q)$ is accepted.
 \end{proof}
 
 \begin{lemma}[Excess]\label{lem:excess}
 \begin{enumerate}
-\item If $\st(G)\ne\bot$ then $\omega(\st(G))=2+|E(G)|-|V(G)|$.
-\item For $s\in\cS$, $-2\le\omega(s)\le2$.
+\item If $\st(\Lambda)\ne\bot$ then $\omega(\st(\Lambda))=2+|E(\Lambda)|-|V(\Lambda)|$.
+\item For $s\in\cT$, $-2\le\omega(s)\le2$.
 \item If $s\odot s'\ne\bot$ then $\omega(s\odot s')=\omega(s)+\omega(s')$.
 \item Accepted states have excess $0$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-(1) Components without terminals are unicyclic and have as many edges as nodes.  A component $K$ with terminals
-contributes $e+g-1=e+|E(K)|-|V(K)|$, and the numbers $e$ sum to $2$ because $\tau_2,\tau_3$ lie in components with
-terminals.  (2) Each block contributes between $e(\beta)-1$ and $e(\beta)$, the numbers $e(\beta)$ sum to $2$, and there
+(1) Components without terminals are unicyclic and have as many edges as nodes.  A component $Y$ with terminals
+contributes $e+g-1=e+|E(Y)|-|V(Y)|$, and the numbers $e$ sum to $2$ because $\tau_2,\tau_3$ lie in components with
+terminals.  (2) Each block $B$ contributes between $e(B)-1$ and $e(B)$.  The numbers $e(B)$ sum to $2$, and there
 are between one and four blocks.  (3) Realize $s,s'$ by terminal graphs as in the proof of
-Proposition~\ref{prop:monoid-structure}; gluing adds two edges and no node, so (1) and Lemma~\ref{lem:gluing} give the
+Proposition~\ref{prop:monoid-structure}.  Gluing adds two edges and no node, so (1) and Lemma~\ref{lem:gluing} give the
 claim.  (4) Every block of an accepted state contributes $0$.
+\end{proof}
+
+\subsection{Boundary relations}
+
+Let $I=\{1,2\}$ and $\mathcal B=2^I$.  Put $\alpha=\{2\}$ and $\beta=\{1\}$.
+The following choice of labels makes each bridge join equal labels.
+\[
+\begin{array}{c|cc}
+ \text{label}&1&2\\ \hline
+ \text{left}&\tau_1&\tau_2\\
+ \text{right}&\tau_4&\tau_3
+\end{array}
+\]
+
+\begin{definition}[Boundary relation]\label{def:boundary}
+In a terminal graph $\Lambda$, assign every edge to one of its endpoints, with at most one edge
+assigned to each node and exactly one to each nonterminal.  Call a node \emph{filled} if it receives
+an edge.  For $X,Y\in\mathcal B$ write $X\xrightarrow{\Lambda}Y$ when such an assignment exists
+with $X$ the set of labels of \emph{unfilled} left terminals and $Y$ the set of labels of
+\emph{filled} right terminals.
+\end{definition}
+
+\begin{lemma}[Composition]\label{lem:relations}
+The relation of Definition~\ref{def:boundary} depends only on $s=\st(\Lambda)$.
+Write it as $T_s$, with $X\xrightarrow{s}Y$ for $(X,Y)\in T_s$.  Then
+\begin{align*}
+ T_\bot&=\varnothing,\qquad T_{\id}=\{(X,X):X\in\mathcal B\},\\
+ X\xrightarrow{s\odot t} Z
+ &\ \Longleftrightarrow\ \exists\,Y\in\mathcal B\quad
+       X\xrightarrow{s}Y\xrightarrow{t}Z .
+\end{align*}
+A state $s$ is accepted if and only if $\alpha\xrightarrow{s}\beta$.
+Every transition $X\xrightarrow{s}Y$ satisfies $|Y|-|X|=\omega(s)$.
+\end{lemma}
+
+\begin{proof}
+Treat the unfilled terminals as roots in Lemma~\ref{lem:assign}.
+A tree component must leave exactly one terminal unfilled and any one of its terminals can serve.
+A unicyclic component fills every node.  A component of cycle rank at least two or a tree with
+no terminal precludes all transitions.  This describes the relation entirely in terms of the state.
+For $\id=14|23$ the two tree components each join equal labels, giving the diagonal relation.
+
+Realize $s,t$ by terminal graphs and glue them.  In any assignment of the glued graph the
+four terminals at the join are now nonterminals and hence filled.  Removing a bridge leaves
+exactly one of its two endpoints unfilled.  Thus the labels filled on the right of the first
+graph are exactly the labels unfilled on the left of the second graph.  Conversely, if these
+sets agree, each bridge can be assigned to its unique unfilled endpoint.  This proves the
+composition rule by Lemma~\ref{lem:gluing}.
+
+For $X=\alpha$ and $Y=\beta$ the unfilled terminals are $\tau_2,\tau_3$, giving acceptance
+by Lemma~\ref{lem:accept}.  In general $|V(\Lambda)|-|E(\Lambda)|=|X|+2-|Y|$.
+Lemma~\ref{lem:excess} now gives the last assertion.
 \end{proof}
 
 % ===========================================================================
 \section{Amplification by cubes}\label{sec:cubes}
 
-For $L_0\subseteq[8]^2$ and $u,v\in\cD_8$ put $C_{uv}=C_{uv}(L_0)=(R_u\cap L_0)\sqcup(R_v\setminus L_0)$; note
-$C_{uu}=R_u$.  The sets $C_{uv}$ depend only on $L_0\cap U_8$, a subset of a $44$-element set.
+For a local selector $L_0\subseteq[8]^2$ and $u,v\in\cD_8$ put
+$C_{uv}=C_{uv}(L_0)=(R_u\cap L_0)\sqcup(R_v\setminus L_0)$, the local exchange (the exchange $B^{L_0}_{uv}$ of
+Definition~\ref{def:exchange} for words of $\cD_8$).  Note $C_{uu}=R_u$.  The sets $C_{uv}$ depend only on $L_0\cap U_8$, a
+subset of a $44$-element set.
 
-\begin{definition}[NIL sets and null pairs]\label{def:nil}
-A set $G\subseteq\cS_\bot$ is a \emph{NIL set} if no nonempty word over $G$ has an accepted product.  For $u\ne v$ in
-$\cD_8$ the pair $\{u,v\}$ is \emph{null} for $L_0$ if $\{\st(C_{uv}),\st(C_{vu})\}$ is a NIL set.
+\begin{definition}[Rejecting sets and rejecting pairs]\label{def:nil}
+A set $G\subseteq\cT_\bot$ is a \emph{rejecting set} if no product $s_1\odot\cdots\odot s_\ell$ with $\ell\ge1$ and all terms
+$s_i\in G$ (repetitions allowed) is accepted.  For $u\ne v$ in $\cD_8$ the pair $\{u,v\}$ is \emph{rejecting} for $L_0$ if
+$\{\st(C_{uv}),\st(C_{vu})\}$ is a rejecting set.
 \end{definition}
 
-Every subset of a NIL set is a NIL set.  A set $H\subseteq\cS_\bot$ with $H\odot H\subseteq H$ that contains no accepted
-element is a NIL set, since the product of every nonempty word over $H$ lies in $H$; conversely, $G$ is a NIL set if and
-only if the subsemigroup generated by $G$ contains no accepted element.
+Every subset of a rejecting set is a rejecting set.  A set $G\subseteq\cT_\bot$ with $G\odot G\subseteq G$ that contains no accepted
+element is a rejecting set, since every product with all terms in $G$ lies in $G$.  Conversely, $G$ is a rejecting set if and only if
+the subsemigroup generated by $G$ contains no accepted element.
 
-\begin{lemma}[One point per cube]\label{lem:cube}
-Let $\cX$ be a window configuration with windows $1,\dots,q$ and local column sets $L_1,\dots,L_q$ (as in
-Proposition~\ref{prop:product}), let $\cF\subseteq\cX$ be a common-$Q$ family for $L$, and let $G$ be a NIL set.  Let $S$
-be a set of windows, and for $j\in S$ let $u_j\ne v_j$ be words of $\cD_8$ with
-$\st(C_{u_jv_j}(L_j)),\st(C_{v_ju_j}(L_j))\in G$.  If the words in the windows outside $S$ are fixed, then $\cF$ contains
-at most one word $x$ with $x_j\in\{u_j,v_j\}$ for all $j\in S$.
+Let $\cX$ be a window configuration with windows $1,\dots,q$, let $J$ be a set of windows, and for $j\in J$ let
+$u_j\ne v_j$ be words of $\cD_8$.  Fix a word of $\cD_8$ for every window outside $J$.  The $2^{|J|}$ words $x\in\cX$
+with $x_j\in\{u_j,v_j\}$ for $j\in J$ and with the fixed word in every window outside $J$ form a \emph{cube} of the
+pairs $\{u_j,v_j\}$ ($j\in J$).
+
+\begin{lemma}[One word per cube]\label{lem:cube}
+Let $\cX$ be a window configuration with windows $1,\dots,q$, let $\cF\subseteq\cX$ be an exchange family for a selector
+$L$, with local selectors $L_1,\dots,L_q$ (as in Proposition~\ref{prop:product}), and let $G$ be a rejecting set.  Let $J$ be a
+set of windows, and for $j\in J$ let $u_j\ne v_j$ be words of $\cD_8$ with
+$\st(C_{u_jv_j}(L_j)),\st(C_{v_ju_j}(L_j))\in G$.  Then every cube of the pairs $\{u_j,v_j\}$ ($j\in J$)
+contains at most one word of $\cF$.
 \end{lemma}
 
 \begin{proof}
-Suppose $x\ne y$ are two such words in $\cF$.  By Proposition~\ref{prop:product}, $B_{xy}$ is a basis of $M_n$ if and
+Suppose $x\ne y$ are two words of $\cF$ in one cube.  By Proposition~\ref{prop:product}, $B_{xy}$ is a basis of $M_n$ if and
 only if $\st(C_1)\odot\cdots\odot\st(C_q)$ is accepted, where $C_j=(R_{x_j}\cap L_j)\sqcup(R_{y_j}\setminus L_j)$.  If
-$x_j=y_j$ then $C_j=R_{x_j}$ and $\st(C_j)=s_0$ (Proposition~\ref{prop:monoid-structure}); this applies to every window
-outside $S$.  If $x_j\ne y_j$, then $j\in S$ and $\{x_j,y_j\}=\{u_j,v_j\}$, so $C_j$ is $C_{u_jv_j}(L_j)$ or
-$C_{v_ju_j}(L_j)$ and $\st(C_j)\in G$.  Since $s_0$ is the identity, the product is the product of a word over $G$, which
-is nonempty because $x\ne y$.  As $G$ is a NIL set, it is not accepted, so $B_{xy}$ is not a basis.  The same argument
-with the roles of $x$ and $y$ exchanged shows that $B_{yx}$ is not a basis either.  This contradicts the definition of a
-common-$Q$ family.
+$x_j=y_j$ then $C_j=R_{x_j}$ and $\st(C_j)=\id$ (Proposition~\ref{prop:monoid-structure}).  This applies to every window
+outside $J$.  If $x_j\ne y_j$, then $j\in J$ and $\{x_j,y_j\}=\{u_j,v_j\}$, so $C_j$ is $C_{u_jv_j}(L_j)$ or
+$C_{v_ju_j}(L_j)$ and $\st(C_j)\in G$.  Since $\id$ is the identity, the product equals a product with all terms in $G$,
+and at least one term because $x\ne y$.  As $G$ is a rejecting set, it is not accepted, so $B_{xy}$ is not a basis.  The same
+argument with the roles of $x$ and $y$ exchanged shows that $B_{yx}$ is not a basis either.  This contradicts the
+definition of an exchange family.
 \end{proof}
 
-The local column sets $L_j$, the pairs $\{u_j,v_j\}$ and their states may differ from window to window; only the common
-NIL set $G$ matters.  No order of $\cF$ and no counting of cells is used here.
+The local selectors $L_j$, the pairs $\{u_j,v_j\}$ and their states may differ from window to window.  Only the common
+rejecting set $G$ matters.  No order of $\cF$ and no counting of cells is used here.
 
 \begin{definition}[Covering families]\label{def:covering}
-A finite family $\cG$ of NIL sets is a \emph{covering family} if for every $L_0\subseteq[8]^2$ there are $u\ne v$ in
-$\cD_8$ and $G\in\cG$ with $\st(C_{uv}(L_0)),\st(C_{vu}(L_0))\in G$.
+A finite family of rejecting sets is a \emph{covering family} if for every $L_0\subseteq[8]^2$ there are $u\ne v$ in
+$\cD_8$ and a member $G$ of the family with $\st(C_{uv}(L_0)),\st(C_{vu}(L_0))\in G$.
 \end{definition}
 
 \begin{proposition}[Amplification]\label{prop:amplification}
-Let $\cG$ be a covering family of $d$ NIL sets.  Let $\cX$ be a window configuration with $q$ windows and $\cF\subseteq\cX$
-a common-$Q$ family.  Then
+Suppose that there is a covering family of $d\ge1$ rejecting sets.  Let $\cX$ be a window configuration with $q$ windows and $\cF\subseteq\cX$
+an exchange family.  Then
 \[
 |\cF|\le20^q\Bigl(\frac{19}{20}\Bigr)^{\lceil q/d\rceil}.
 \]
 \end{proposition}
 
 \begin{proof}
-Let $\cF$ be a common-$Q$ family for $L$, and let $L_1,\dots,L_q$ be the local column sets of the windows.  For each window
-$j$ choose $u_j\ne v_j$ and $G(j)\in\cG$ with $\st(C_{u_jv_j}(L_j)),\st(C_{v_ju_j}(L_j))\in G(j)$.  By the pigeonhole
-principle there are $G\in\cG$ and a set $S$ of $|S|\ge\lceil q/d\rceil$ windows with $G(j)=G$ for all $j\in S$.  For
-$j\in S$ partition $\cD_8$ into $\{u_j,v_j\}$ and the $18$ remaining singletons, and for $j\notin S$ into $20$
-singletons.  Taking one part in every window partitions $\cX$ into $20^{q-|S|}19^{|S|}$ classes.  In each class the words
-in the windows outside $S$ are fixed, and so are those in the windows of $S$ whose part is a singleton.
-Lemma~\ref{lem:cube}, applied to $G$ and to the windows of $S$ whose part is $\{u_j,v_j\}$, shows that $\cF$ contains at
-most one word of the class.  Hence $|\cF|\le20^{q-|S|}19^{|S|}=20^q(19/20)^{|S|}\le20^q(19/20)^{\lceil q/d\rceil}$.
+If $q=0$, the configuration has one word and the claim follows directly.
+Assume $q\ge1$.  Let $L$ be a selector for $\cF$ with local selectors $L_1,\dots,L_q$.  For each window
+$j$ choose $u_j\ne v_j$ and a member $G(j)$ of the covering family with
+$\st(C_{u_jv_j}(L_j)),\st(C_{v_ju_j}(L_j))\in G(j)$.  The pigeonhole principle gives a member $G$ and a set $J$ of at least
+$\lceil q/d\rceil$ windows with $G(j)=G$ for all $j\in J$.  For
+$j\in J$ partition $\cD_8$ into $\{u_j,v_j\}$ and the $18$ remaining singletons, and for $j\notin J$ into $20$
+singletons.  Choosing one part in every window and taking all words whose windows lie in the chosen parts partitions $\cX$ into
+$20^{q-|J|}19^{|J|}$ sets.  Each of them is a cube of the pairs $\{u_j,v_j\}$ of the windows $j\in J$ whose
+chosen part is $\{u_j,v_j\}$.  The words of all other windows are fixed.  By Lemma~\ref{lem:cube}, applied to $G$ and to
+these windows, $\cF$ contains at most one word of each of these sets.  Hence $|\cF|\le20^{q-|J|}19^{|J|}=20^q(19/20)^{|J|}\le20^q(19/20)^{\lceil q/d\rceil}$.
 \end{proof}
 
-\begin{remark}[Three ways of grouping windows]\label{rem:grouping}
-The proof of Proposition~\ref{prop:amplification} groups windows by the NIL set that contains the local states of their
-chosen pairs.  Two coarser groupings illustrate what this gains.
-\begin{enumerate}
-\item Windows can be grouped by their local column sets: if all windows of $S$ have local column sets with the same
-intersection $L_0\cap U_8$, a single null pair for $L_0$ (Corollary~\ref{cor:null}) can be chosen in all of them, and
-Lemma~\ref{lem:cube} applies with $G=\{\st(C_{uv}),\st(C_{vu})\}$.  This needs up to $2^{44}$ classes.
-\item Windows can be grouped by the pair of local states $\{\st(C_{uv}),\st(C_{vu})\}$ of a suitable pair $u\ne v$: by
-Lemma~\ref{lem:casepairs} and Proposition~\ref{prop:monoid} this pair can be chosen in the set $\cK$ of NIL sets with one
-or two elements, which is a covering family with at most $95\cdot96/2=4560$ members (Corollary~\ref{cor:covering}(2)).
-This is Theorem~B$'$.
-\item Windows can be grouped by larger NIL sets: four suffice (Proposition~\ref{prop:nil} and
-Corollary~\ref{cor:covering}).  This is Theorem~\ref{thm:B}.
-\end{enumerate}
-The first grouping counts configurations of a window; the second and third depend only on the finite monoid and on which
-pairs of states the local analysis produces, and the number of classes is a covering number of these pairs by NIL sets.
-\end{remark}
+\Needspace{11\baselineskip}
+\subsection{A common rejecting set}
+
+For $U\subseteq\mathcal B$ let $T_s[U]=\{Y:\exists\,X\in U,\ X\xrightarrow{s}Y\}$.
+The boundary conditions give a short description of all rejecting sets.
+
+\begin{proposition}\label{prop:cuts}
+For $\alpha\in U\subseteq\mathcal B$ with $\beta\notin U$, put
+\[
+ H_U=\{s\in\cT_\bot:T_s[U]\subseteq U\}.
+\]
+Each $H_U$ is a rejecting submonoid.  Every rejecting set is contained in at least one of
+these four submonoids.
+\end{proposition}
+
+\begin{proof}
+The identity preserves $U$ and so does a product of two states preserving $U$,
+by Lemma~\ref{lem:relations}.  No state preserving $U$ can send $\alpha$ to $\beta$.
+Conversely, given a rejecting set $S$, let $U$ be the set of boundary conditions reachable
+from $\alpha$ by a sequence of transitions with labels in $S$, including the empty sequence.
+Then $\alpha\in U$ and $\beta\notin U$, since reaching $\beta$ would give an accepted nonempty
+product.  Appending one transition shows $T_s[U]\subseteq U$ for every $s\in S$.
+The membership of $\varnothing$ and $I$ in $U$ gives the four choices.
+\end{proof}
+
+In the rest of the main proof we use just
+\begin{equation}\label{eq:H}
+ H=H_{\{\alpha\}}=\{s\in\cT_\bot:T_s[\{\alpha\}]\subseteq\{\alpha\}\}.
+\end{equation}
+In particular $H$ contains every state with no transition from $\alpha$.
+For a window of length $8$ the condition $s\notin H$ is especially simple.
+To witness it for $s=\st(C)$, the left terminal $a_1$ must be filled and $b_1$ must be unfilled.
+The condition on the right is that if $a_8$ is filled, then $b_8$ is filled.
+Equivalently, $(V_8,C)$ must admit an assignment for one of the three root sets in the table below.
+\begin{equation}\label{eq:roots}
+\begin{array}{c|ccc}
+ Y&\varnothing&\{1\}&I\\ \hline
+ \text{roots}&\{b_1,a_8,b_8\}&\{b_1,a_8\}&\{b_1\}\\
+ |C|&13&14&15
+\end{array}
+\end{equation}
+Indeed, the excluded output $\alpha$ would have only $a_8$ filled on the right.
+These assignments are the basis test of Definition~\ref{def:Mn} only in the middle column.
 
 % ===========================================================================
-\section{The finite verifications}\label{sec:finite}
+\section{One local obstruction for all selectors}\label{sec:finite}
 
-This section contains the three computer-assisted statements, Propositions~\ref{prop:monoid}, \ref{prop:local}
-and~\ref{prop:nil}, and derives from them the covering families used in Section~\ref{sec:proofs}.  All three statements
-concern finite objects of fixed size and are stated as mathematical propositions; we describe precisely what was computed
-and how it was checked.
-
-\subsection{The monoid lemma}
-
-For $i\in\{-2,\dots,2\}$ let $\cS^i\subseteq\cS$ be the set of states of excess $i$ (Lemma~\ref{lem:excess}), and let
-$\cS^i_\bot=\cS^i\cup\{\bot\}$.  We write $\{a,b\}$ for the set with elements $a,b\in\cS_\bot$, allowing $a=b$, and put
-\begin{align*}
-\cK_0&=\bigl\{\{a,b\}:a,b\in\cS^0_\bot,\ \text{neither $a$ nor $b$ accepted}\bigr\},\\
-\cK_1&=\bigl\{\{a,b\}:a\in\cS^1_\bot,\ b\in\cS^{-1}_\bot,\ \text{neither $a\odot b$ nor $b\odot a$ accepted}\bigr\},\\
-\cK_2&=\bigl\{\{a,b\}:a\in\cS^2_\bot,\ b\in\cS^{-2}_\bot\bigr\},
-\end{align*}
-and $\cK=\cK_0\cup\cK_1\cup\cK_2$.  The set $\{\bot\}$ belongs to all three.
-
-\begin{proposition}[Monoid lemma; computer-assisted]\label{prop:monoid}
-Every member of $\cK$ is a NIL set: for $\{a,b\}\in\cK$, no nonempty word in $a,b$ has an accepted product.
+\begin{proposition}[Local obstruction, computer-assisted]\label{prop:local}
+For the fixed submonoid $H$ of~\eqref{eq:H} and every $L_0\subseteq[8]^2$ there exist
+distinct $u,v\in\cD_8$ such that
+\[
+ \st(C_{uv}(L_0))\in H\qquad\text{and}\qquad \st(C_{vu}(L_0))\in H .
+\]
 \end{proposition}
 
-The members of $\cK_0$ and $\cK_2$ have short proofs by hand (Appendix~\ref{app:defects}); $\cK_1$ is where the
-computation is essential.
+Only the restriction of $L_0$ to $U_8$ matters.  A counterexample would be a single subset
+of $U_8$ such that for each of the $\binom{20}{2}=190$ unordered pairs, one could choose a
+direction whose state has a transition from $\alpha$ to some $Y\ne\alpha$.
+The choice of direction, the output and the witnessing assignment may all depend on the pair.
+We encode the existence of such a counterexample by a formula $\Psi$.
 
-\begin{proof}[Computation]
-The structure $(\cS_\bot,\odot)$ together with the set of accepted states is given explicitly by
-Definitions~\ref{def:state} and~\ref{def:compose}: the $94$ elements of $\cS$ are the pairs $(\pi,\gamma)$, and $\odot$ and
-acceptance are evaluated by the finite rules stated there.  The excesses are distributed as follows: $|\cS^2|=15$,
-$|\cS^1|=37$, $|\cS^0|=31$ (of which $10$ states are accepted and $21$ are not), $|\cS^{-1}|=10$ and $|\cS^{-2}|=1$.
-For $a,b\in\cS_\bot$ let $\Pi(a,b)$ be the set of products of nonempty words in $a,b$.  By associativity
-(Proposition~\ref{prop:monoid-structure}), $\Pi(a,b)$ is the least subset of $\cS_\bot$ containing $a$ and $b$ and
-closed under $x\mapsto x\odot a$ and $x\mapsto x\odot b$; it is computed by iterating these maps until no new element
-appears.  The set $\cK_0$ has $22\cdot23/2=253$ members; $\cK_1$ has $303$ members (among the $38\cdot11=418$ pairs
-$(a,b)$ of the stated excesses, those in which neither $a\odot b$ nor $b\odot a$ is accepted; distinct pairs give
-distinct sets); $\cK_2$ has $16\cdot2=32$ members; and $|\cK|=586$.  For each member $\{a,b\}$ of $\cK$ the set
-$\Pi(a,b)$ contains no accepted element.
-\end{proof}
+\begin{definition}[The formula $\Psi$]\label{def:escape}
+Order the words by the lexicographic order of their lists of $\pl$ positions.
+There is one variable $\mathrm{sel}_c$ for each $c\in U_8$, shared by all pairs, and one
+variable $z_{uv}$ for each $u<v$.  The literal $z_{uv}$ activates $(u,v)$ and $\neg z_{uv}$
+activates $(v,u)$.  Each of the two directions has the clauses below, with the negation of
+its activating literal added to every clause.
 
-For pairs of states of excess $\pm1$, the computation gives more precise information: among the $370$ pairs of states
-$a,b\in\cS$ with $\omega(a)=1$ and $\omega(b)=-1$, exactly $115$ admit an accepted nonempty word, and for each of them
-$a\odot b$ or $b\odot a$ is already accepted.  The statement for $\cK_1$ is the reformulation of this fact.
-
-\begin{remark}[Independent checks]\label{rem:audit}
-The computation was repeated and checked as follows; the programs are described in Appendix~\ref{app:repro}.
+For an ordered direction $(x,y)$ put $D=R_x\cup R_y$.  For $c\in D$ use the expression
+\[
+ P_c=\begin{cases}
+ \text{true} & c\in R_x\cap R_y,\\
+ \mathrm{sel}_c & c\in R_x\setminus R_y,\\
+ \neg\mathrm{sel}_c & c\in R_y\setminus R_x .
+ \end{cases}
+\]
+For each $c\in D$ and each endpoint $t$ of $c$ other than $b_1$, introduce a new variable
+$g_{c,t}$ local to this direction.  Write $A_c$ for the set of these variables at cell $c$
+and $F_t$ for the set of these variables at node $t$.  The intended meaning of $g_{c,t}$
+is that $c$ is assigned to $t$.
+For a set $S$ of variables let $\mathrm{AMO}(S)$ be the family of clauses
+$\neg a\vee\neg b$ for all unordered pairs of distinct $a,b\in S$.
+Before adding the activating guard, the clauses are as follows.
 \begin{enumerate}
-\item $\Pi(a,b)$ was computed in two ways, by the closure under right multiplication above and by the closure under left
-multiplication, and the two agree for every member of $\cK$.
-\item $\cS$ was enumerated as the set partitions of $\{1,2,3,4\}$ with a bit per block ($2+28+48+16=94$ states), and it
-was checked that $\odot$ maps $\cS_\bot^2$ into $\cS_\bot$, that $s_0$ is a two-sided identity and $\bot$ is absorbing
-on all $95$ elements, and that $\odot$ is associative on all $95^3$ triples.
-\item Each state was realized by an explicit terminal graph as in the proof of Proposition~\ref{prop:monoid-structure},
-with an additional unicyclic component without terminals.  For all $94^2$ pairs the state of the glued graph, computed
-directly from the graph, coincided with the product given by Definition~\ref{def:compose}, and acceptance coincided with
-the existence of an assignment, computed by bipartite matching, for all $94$ states and all $94^2$ glued pairs.
-\item The product formula (Proposition~\ref{prop:product}) was compared with direct basis tests in $M_n$ on random
-exchanges in window configurations with fixed segments ($n$ up to $46$) and in the families $\cP_{8,q}$.
-\item A second implementation, written from the text of this paper alone, repeated items 1--4 (with a second, randomized
-realization of each state in item~3), the computation of $\cK$ and Propositions~\ref{prop:monoid} and~\ref{prop:nil},
-reading the lists of states of Section~\ref{sec:finite} and Appendix~\ref{app:sets} from the source of this paper.
+\item For each $c\in D$, include
+\[
+ \neg P_c\ \vee\ \bigvee A_c,\qquad
+ P_c\vee\neg a\quad(a\in A_c),\qquad \mathrm{AMO}(A_c).
+\]
+When $P_c$ is the constant true, use just $\bigvee A_c$ and $\mathrm{AMO}(A_c)$.
+\item Include $\mathrm{AMO}(F_t)$ for every $t\ne b_1$ and the clause $\bigvee F_t$ for
+every $t\in V_8\setminus\{b_1,a_8,b_8\}$.
+\item For every $a\in F_{a_8}$ include the clause $\neg a\vee\bigvee F_{b_8}$.
 \end{enumerate}
-\end{remark}
-
-\subsection{Local forbidden pairs}
-
-\begin{proposition}[Local forbidden pairs; computer-assisted]\label{prop:local}
-Let $L_0\subseteq[8]^2$ and $\sigma(u)=|R_u\cap L_0|$ for $u\in\cD_8$.  At least one of the following holds.
-\begin{enumerate}
-\item $\max_u\sigma(u)-\min_u\sigma(u)\ge2$.
-\item There are $u\ne v$ with $\sigma(u)=\sigma(v)$ such that neither $C_{uv}$ nor $C_{vu}$ is a basis of $M_8$.
-\item There are $u\ne v$ with $|\sigma(u)-\sigma(v)|=1$ such that neither $B_{uv,vu}$ nor $B_{vu,uv}$ is a basis of
-$M_{16}$, where $B_{xy}=(R_x\cap L)\sqcup(R_y\setminus L)$ for $x,y\in\cP_{8,2}$ and $L=L_0\sqcup(L_0+8)$.
-\end{enumerate}
-\end{proposition}
-
-The statement depends only on $L_0\cap U_8$, a subset of a $44$-element set.  It is reduced to propositional formulas.
-Fix $k\in\{0,\dots,13\}$ and an order of $\cD_8$.  By Lemma~\ref{lem:concat}, for $u\ne v$,
-\begin{equation}\label{eq:twowindow}
-R_{uv}=R_u\sqcup(R_v+8)\sqcup\{(8,9),(9,8)\},
-\end{equation}
-so the two cells $(8,9),(9,8)$ lie in every piece of $\cP_{8,2}$.
-
-\begin{definition}[The formulas $\Phi^{=}_k$ and $\Phi_k$]\label{def:Phi}
-The variables are: $\ell_c$ for $c\in U_8$; $h_u$ for $u\in\cD_8$; for each pair $u<v$ two selectors $g^1_{uv},g^2_{uv}$,
-and, in $\Phi_k$ only, two selectors $m^1_{uv},m^2_{uv}$; and auxiliary variables of the gadgets below.  For a cell
-$c=(x,y)$ in the second window of $[16]^2$ (that is, $x,y\ge9$) we put $\ell_c=\ell_{(x-8,y-8)}$, so that both windows use
-the same variables.
-\begin{enumerate}
-\item[(C)] For each $u$, exactly $k+1$ of the $15$ literals $\ell_c$ ($c\in R_u$) and $\neg h_u$ are true, expressed by
-the clauses of the sequential counter encoding as generated by PySAT~\cite{IMM18} (a variant of the encoding of
-Sinz~\cite{Sin05}, with both the at-most and the at-least part), with auxiliary variables of its own for each $u$.
-\item[(P)] For each pair $u<v$, the clauses $h_u\vee h_v\vee g^1_{uv}\vee g^2_{uv}$ and
-$\neg h_u\vee\neg h_v\vee g^1_{uv}\vee g^2_{uv}$, and, in $\Phi_k$ only,
-$h_u\vee\neg h_v\vee m^1_{uv}\vee m^2_{uv}$ and $\neg h_u\vee h_v\vee m^1_{uv}\vee m^2_{uv}$.
-\item[(G)] A basis gadget $\Gamma(g;R_X,R_Y,r)$ for each selector $g$: for $g^1_{uv}$ with $(R_u,R_v,8)$, for
-$g^2_{uv}$ with $(R_v,R_u,8)$, for $m^1_{uv}$ with $(R_{uv},R_{vu},16)$, and for $m^2_{uv}$ with $(R_{vu},R_{uv},16)$.
-\end{enumerate}
-The gadget $\Gamma(g;R_X,R_Y,r)$ consists of the following clauses, each containing the literal $\neg g$.  For a cell
-$c\in R_X\cup R_Y$ let $P_c$ be true if $c\in R_X\cap R_Y$, $\ell_c$ if $c\in R_X\setminus R_Y$, and $\neg\ell_c$ if
-$c\in R_Y\setminus R_X$ (with the convention above for the second window; cells of $R_X\cap R_Y$ need no variable).  For
-every cell $c\in R_X\cup R_Y$ and every endpoint $z$ of $c$ other than the roots $b_1,a_r$ there is a variable
-$y^g_{c,z}$; these variables are new for each gadget.  The clauses are: $\neg P_c\vee\bigvee_zy^g_{c,z}$ for every $c$
-(only $\bigvee_zy^g_{c,z}$ if $c\in R_X\cap R_Y$); $P_c\vee\neg y^g_{c,z}$ for every $c\notin R_X\cap R_Y$ and every
-$z$; $\neg y^g_{c,z}\vee\neg y^g_{c,z'}$ for the two endpoints $z\ne z'$ of $c$ if both are not roots; and, for every node
-$z\in V_r\setminus\{b_1,a_r\}$, the clause $\bigvee_cy^g_{c,z}$ and the clauses $\neg y^g_{c,z}\vee\neg y^g_{c',z}$ for
-$c\ne c'$ (exactly one of the variables $y^g_{c,z}$ is true).
-$\Phi^{=}_k$ consists of (C), the first two clauses of (P), and the gadgets of the selectors $g$.
 \end{definition}
 
 \begin{lemma}[Encoding]\label{lem:encoding}
-For every $k\in\{0,\dots,13\}$:
-\begin{enumerate}
-\item $\Phi^{=}_k$ is satisfiable if and only if some $L_0\subseteq U_8$ with $\sigma(\cD_8)\subseteq\{k,k+1\}$ violates
-condition~(2) of Proposition~\ref{prop:local};
-\item $\Phi_k$ is satisfiable if and only if some $L_0\subseteq U_8$ with $\sigma(\cD_8)\subseteq\{k,k+1\}$ violates
-conditions~(2) and~(3).
-\end{enumerate}
+For each fixed assignment of the selector variables, put
+$L_0=\{c\in U_8:\mathrm{sel}_c\text{ is true}\}$.
+There is an extension to the direction and assignment variables satisfying $\Psi$ if and only if
+$L_0$ is a counterexample to Proposition~\ref{prop:local}.
 \end{lemma}
 
 \begin{proof}
-We prove (2); (1) is the same argument without the selectors $m$.
+In a satisfying extension exactly one direction is active for each unordered pair.
+In that direction $P_c$ is true precisely on $C_{xy}(L_0)$.
+The cell clauses assign every present cell to exactly one of its allowed endpoints and
+forbid all assignments of absent cells.  The node clauses make this map injective, filling
+all nonterminals and $a_1$.  The omission of variables at $b_1$ leaves it unfilled.
+The clauses in (3) say that filling $a_8$ forces $b_8$ to be filled.
+By~\eqref{eq:roots} this is a witness to $\st(C_{xy}(L_0))\notin H$.
+Thus no pair has both states in $H$.
 
-\emph{Cardinality.}  The clauses of (C) have the property for which the sequential counter is designed~\cite{Sin05}: for
-every assignment of the input literals, they can be satisfied by an assignment of their auxiliary variables if and only
-if exactly $k+1$ inputs are true.  Since the clauses used here are those generated by PySAT, we do not rely on the
-description in~\cite{Sin05} but checked the property exhaustively: for the template with fifteen inputs and every bound
-$1,\dots,14$, all $2^{15}$ input assignments; the clauses for the twenty words and fourteen values of $k$ are renamings of
-the template, which was also checked.  Since the auxiliary variables of different words are distinct, (C) holds if and only if $\sigma(u)=k+h_u$ for all $u$, where $L_0=\{c:\ell_c\text{ true}\}$; in
-particular $\sigma(u)=\sigma(v)$ if and only if $h_u=h_v$.
-
-\emph{Gadgets.}  Fix the values of the variables $\ell$, that is, $L_0$, and let $L$ be $L_0$ or $L_0\sqcup(L_0+8)$.  A cell
-$c\in R_X\cup R_Y$ belongs to $B=(R_X\cap L)\sqcup(R_Y\setminus L)$ if and only if $P_c$ is true.  If $g$ is true, the
-clauses of $\Gamma$ say precisely that the variables $y_{c,z}$ describe a map assigning every cell of $B$ to one of its
-endpoints other than the roots, bijectively onto $V_r\setminus\{b_1,a_r\}$, and assigning no other cell.  Hence they can
-be satisfied if and only if $B$ is a basis of $M_r$ (Definition~\ref{def:Mn}).  If $g$ is false, every clause of
-$\Gamma$ is satisfied.  By~\eqref{eq:twowindow}, for $r=16$ the set $B$ is $B_{uv,vu}$ or $B_{vu,uv}$: the cells of the
-second window follow $L_0+8$ through the shared variables, and the two bridges lie in $R_X\cap R_Y$.
-
-\emph{Soundness.}  Given a satisfying assignment, put $L_0=\{c:\ell_c\text{ true}\}$.  By (C),
-$\sigma(\cD_8)\subseteq\{k,k+1\}$.  For a pair with $\sigma(u)=\sigma(v)$ we have $h_u=h_v$, so one of the first two
-clauses of (P) forces $g^1_{uv}\vee g^2_{uv}$, and the gadget makes $C_{uv}$ or $C_{vu}$ a basis of $M_8$.  For a pair
-with $\sigma(u)\ne\sigma(v)$ we have $|\sigma(u)-\sigma(v)|=1$ and $h_u\ne h_v$, so $m^1_{uv}\vee m^2_{uv}$ is forced and
-$B_{uv,vu}$ or $B_{vu,uv}$ is a basis of $M_{16}$.  Thus $L_0$ violates (2) and (3).
-
-\emph{Completeness.}  Given such an $L_0$, set $\ell_c$ according to $L_0$ and $h_u=\sigma(u)-k$, and complete (C).  For
-each pair set a selector true exactly when the corresponding exchange is a basis, and complete its gadget by an
-assignment; set the other selectors false.  The clauses (P) hold by the violation of (2) for pairs with $h_u=h_v$ and of
-(3) for the others.
+Conversely, for a counterexample choose for each pair one direction with state outside $H$.
+Set $z_{uv}$ accordingly.  Use a witnessing assignment from~\eqref{eq:roots} to set exactly the
+corresponding variables true in that direction.  It satisfies all three groups of clauses.
+The other direction is disabled by its guard, so its variables may all be set false.
+The variables used for different pairs are disjoint except for the fixed selector variables.
+Hence the choices give one satisfying extension.
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:local}]
-Suppose $L_0$ violates (1); since $0\le\sigma(u)\le14$, there is $k\in\{0,\dots,13\}$ with
-$\sigma(\cD_8)\subseteq\{k,k+1\}$.  We may replace $L_0$ by $L_0\cap U_8$.  If $L_0$ also violated (2) and (3), then by
-Lemma~\ref{lem:encoding} the formula $\Phi^{=}_k$ and the formula $\Phi_k$ would be satisfiable.  But $\Phi^{=}_k$ is
-unsatisfiable for $k\in\{0,1,2,3,10,11,12,13\}$, and $\Phi_k$ is unsatisfiable for $k\in\{4,\dots,9\}$.  These fourteen
-facts were established by the SAT solver CaDiCaL~1.5.3~\cite{BFFH20}, which produced DRAT proofs of unsatisfiability;
-the proofs were checked against the formulas with DRAT-trim~\cite{WHH14}.  The formulas were generated with
-PySAT~\cite{IMM18}; their sizes, the sizes of the proofs and the SHA-256 digests of the formulas are listed in
-Appendix~\ref{app:repro}.
+The DIMACS file for Definition~\ref{def:escape} has $44$ selector variables, $190$ direction
+variables and $16{,}798$ assignment variables, for a total of $17{,}032$ variables and $54{,}002$
+clauses.  CaDiCaL~1.5.3~\cite{BFFH20} produced a DRAT proof of unsatisfiability.
+DRAT-trim~\cite{WHH14} verified it and converted it to LRAT.
+The formally verified checker \texttt{cake\_lpr}~\cite{THM21} accepted the LRAT proof
+against the original formula.  Appendix~\ref{app:repro} gives the files and verification procedure.
+By Lemma~\ref{lem:encoding} there is no counterexample.
 \end{proof}
 
-\begin{remark}
-For $k\in\{4,\dots,9\}$ the formulas $\Phi^{=}_k$ are satisfiable: there are column sets $L_0$ with
-$\sigma(\cD_8)\subseteq\{k,k+1\}$ for which $C_{uv}$ or $C_{vu}$ is a basis of $M_8$ whenever $u\ne v$ and
-$\sigma(u)=\sigma(v)$.  Condition~(3) is therefore needed.  For the six column sets found by the solver and every pair
-$u,v$ with $\sigma(u)=\sigma(v)+1$, neither $B_{uv,vu}$ nor $B_{vu,uv}$ is a basis of $M_{16}$ (computed directly) if and
-only if no nonempty word in $\st(C_{uv})$ and $\st(C_{vu})$ is accepted (computed in the monoid), and the pair of states
-then belongs to $\cK_1$.  The encoding was further compared with direct basis tests on random
-subfamilies and column sets, including satisfiable instances.  A second encoding, written from the text of this paper
-alone (Appendix~\ref{app:repro}), with a totalizer for the cardinality constraints and a different basis gadget, gave the
-same fourteen unsatisfiability results, again certified by DRAT proofs checked with DRAT-trim.  For $k\in\{4,\dots,9\}$
-its counterparts of $\Phi^{=}_k$ have exactly $22$, $66$, $72$, $72$, $66$ and $22$ solutions $L_0\subseteq U_8$ (the
-enumeration ends with a DRAT-certified unsatisfiability), and each of them satisfies condition~(3), checked directly.
-\end{remark}
-
-\subsection{Null pairs}
-
-\begin{lemma}[Local pairs of states]\label{lem:casepairs}
-For every $L_0\subseteq[8]^2$ there are words $u\ne v$ in $\cD_8$ such that the set $\{\st(C_{uv}),\st(C_{vu})\}$
-belongs to $\cK$.
-\end{lemma}
-
-\begin{proof}
-For $u\ne v$ the sets $R_u\cap L_0$ and $R_v\setminus L_0$ are disjoint, so $|C_{uv}|=\sigma(u)+14-\sigma(v)$, and by
-Lemma~\ref{lem:excess}(1) $\omega(\st(C_{uv}))=2+|C_{uv}|-16=\sigma(u)-\sigma(v)$ whenever $\st(C_{uv})\ne\bot$.  We use
-the case of Proposition~\ref{prop:local} that holds.
-
-(1) Choose $u,v$ with $\sigma(u)$ maximal and $\sigma(v)$ minimal, so $\delta=\sigma(u)-\sigma(v)\ge2$.  If $\delta\ge3$,
-both $\st(C_{uv})$ and $\st(C_{vu})$ are $\bot$ by Lemma~\ref{lem:excess}(2), and $\{\bot\}\in\cK_0$.  If $\delta=2$, then
-$\st(C_{uv})\in\cS^2_\bot$ and $\st(C_{vu})\in\cS^{-2}_\bot$, and the pair of states belongs to $\cK_2$.
-
-(2) By Lemma~\ref{lem:accept}, neither $\st(C_{uv})$ nor $\st(C_{vu})$ is accepted, and each is $\bot$ or has excess $0$;
-the pair of states belongs to $\cK_0$.
-
-(3) We may assume $\sigma(u)=\sigma(v)+1$.  The family $\cP_{8,2}$ is a window configuration with two windows and no fixed
-segments, and both local column sets of $L$ equal $L_0$.  By Proposition~\ref{prop:product}, $B_{uv,vu}$ is a basis of
-$M_{16}$ if and only if $\st(C_{uv})\odot\st(C_{vu})$ is accepted, and $B_{vu,uv}$ if and only if
-$\st(C_{vu})\odot\st(C_{uv})$ is accepted.  Neither is accepted, and $\st(C_{uv})\in\cS^1_\bot$,
-$\st(C_{vu})\in\cS^{-1}_\bot$; the pair of states belongs to $\cK_1$.
-\end{proof}
-
-\begin{corollary}[Every local column set has a null pair]\label{cor:null}
-For every $L_0\subseteq[8]^2$ there are $u\ne v$ in $\cD_8$ such that $\{u,v\}$ is null for $L_0$.
+\begin{corollary}\label{cor:covering}
+The least size $d_{\min}$ of a covering family in Definition~\ref{def:covering} is one.
 \end{corollary}
 
 \begin{proof}
-Lemma~\ref{lem:casepairs} and Proposition~\ref{prop:monoid}.
+Propositions~\ref{prop:cuts} and~\ref{prop:local} show that $\{H\}$ is a covering family.
+The empty family cannot cover even the empty selector.
 \end{proof}
 
-\subsection{Four NIL sets}
-
-We write a state by listing its blocks, separated by vertical bars, with a bar over every block $\beta$ with
-$\gamma(\beta)=1$; thus $s_0=14|23$, and the ten accepted states are
-\[
-124|3,\ 12|34,\ 134|2,\ 13|24,\ 12|3|\ol4,\ 13|2|\ol4,\ \ol{14}|2|3,\ \ol1|24|3,\ \ol1|2|34,\ \ol1|2|3|\ol4 .
-\]
-For $k\in\{1,2,3,4\}$ and a state $(\pi,\gamma)$ let $\beta_k$ be the block of $\pi$ containing $k$.  Let
-\begin{align*}
-G_1&=\{\bot\}\cup\bigl\{(\pi,\gamma)\in\cS:\ \gamma(\beta_2)=1,\ \text{or}\ \beta_1=\{1\}\text{ and }\gamma(\beta_1)=0\bigr\},\\
-G_2&=\{\bot\}\cup\bigl\{(\pi,\gamma)\in\cS:\ \gamma(\beta_3)=1,\ \text{or}\ \beta_4=\{4\}\text{ and }\gamma(\beta_4)=0\bigr\},
-\end{align*}
-and let $G_3$ and $G_4$ be the sets of $72$ and $26$ elements listed in Appendix~\ref{app:sets}.  The sets $G_1$ and $G_2$
-have $59$ elements each.
-
-\begin{proposition}[Four NIL sets; computer-assisted]\label{prop:nil}
-\begin{enumerate}
-\item $G_1\odot\cS_\bot\subseteq G_1$ and $\cS_\bot\odot G_2\subseteq G_2$; that is, $G_1$ is a right ideal and $G_2$ a
-left ideal of $\cS_\bot$.  Moreover $G_3\odot G_3\subseteq G_3$ and $G_4\odot G_4\subseteq G_4$.
-\item None of $G_1,\dots,G_4$ contains an accepted element.
-\item Every member of $\cK$ is contained in at least one of $G_1,\dots,G_4$.
-\end{enumerate}
-Consequently $G_1,\dots,G_4$ are NIL sets, and so is every member of $\cK$; in particular Proposition~\ref{prop:nil}
-implies Proposition~\ref{prop:monoid}.
-\end{proposition}
-
-\begin{proof}[Computation]
-The products in (1) are evaluated by Definition~\ref{def:compose}: $59\cdot95$ products for $G_1$, $95\cdot59$ for $G_2$,
-$72^2$ for $G_3$ and $26^2$ for $G_4$.  For (2) the four sets are compared with the ten accepted states listed above.  For
-(3), of the $586$ members of $\cK$, $311$ are contained in $G_1$, a further $184$ in $G_2$, and each of the remaining $91$
-in $G_3$ or $G_4$ ($78$ in $G_3$ and the other $13$ in $G_4$).  The last statement follows from (1) and (2), since a set
-closed under $\odot$ that contains no accepted element is a NIL set, and so is each of its subsets.
-\end{proof}
-
-\begin{remark}\label{rem:nil}
-\begin{enumerate}
-\item That $G_1$ and $G_2$ are NIL sets also has a proof by hand (Proposition~\ref{prop:G12} in
-Appendix~\ref{app:defects}): no element of $G_1$ is the first letter, and no element of $G_2$ the last letter, of a word
-with accepted product.  The computation shows more: $G_1$ is exactly the set of elements that are never the first letter
-of a word with accepted product, that is, the largest right ideal of $\cS_\bot$ containing no accepted element; likewise
-$G_2$ for the last letter and left ideals.
-\item The sets $G_3$ and $G_4$ were found by a greedy procedure: the members of $\cK$ contained in neither $G_1$ nor $G_2$
-were taken in a fixed order and each was added to the first group that remained a NIL set, which produced two groups of
-$30$ and $14$ elements; $G_3$ and $G_4$ are the subsemigroups they generate.  The order and the procedure are given by a
-program in the accompanying repository (Appendix~\ref{app:repro}), which reproduces $G_3$ and $G_4$.  The procedure is
-not part of the proof; only the properties (1)--(3) are.
-\item Four is the least number of NIL sets that together contain every member of $\cK$.  Indeed, $\cK$ contains the four
-members
-\[
-\{\bot,1234\},\quad\{\ol1|2|3|4,\ \ol1|2|\ol3|\ol4\},\quad\{14|2|3,\ \ol1|\ol2|\ol3|4\},\quad\{1|2|3|\ol4,\
-\ol1|\ol2|3|\ol4\},
-\]
-and the union of any two of them is not a NIL set (by the closure computation), so no NIL set contains two of them.
-This does not exclude covering families with fewer than four sets in the sense of Definition~\ref{def:covering}, since
-each local column set needs only one of its pairs.
-\end{enumerate}
-\end{remark}
-
-\begin{corollary}[Covering families]\label{cor:covering}
-\begin{enumerate}
-\item $\{G_1,G_2,G_3,G_4\}$ is a covering family.
-\item $\cK$ is a covering family, each of whose members is a NIL set by Proposition~\ref{prop:monoid}; it has at most
-$95\cdot96/2=4560$ members.
-\end{enumerate}
-\end{corollary}
-
-\begin{proof}
-By Lemma~\ref{lem:casepairs}, every $L_0$ has $u\ne v$ with $\{\st(C_{uv}),\st(C_{vu})\}\in\cK$.  For (1), this member of
-$\cK$ is contained in some $G_k$, which is a NIL set, by Proposition~\ref{prop:nil}.  For (2), the members of $\cK$ are
-NIL sets by Proposition~\ref{prop:monoid}, and $\cS_\bot$ has $95\cdot96/2$ subsets with one or two elements.
-\end{proof}
-
-In fact $|\cK|=586$, so the denominator $4560$ in Theorem~B$'$ could be replaced by $586$; we state Theorem~B$'$ with the
-bound that uses only $|\cS_\bot|=95$.
+The pair can depend on the local selector.  Appendix~\ref{app:defects} examines the different
+question of covering \emph{every} member of a prescribed class of state pairs.
 
 % ===========================================================================
 \section{Proofs of the main theorems}\label{sec:proofs}
 
-\subsection{\texorpdfstring{Theorems B, B$'$ and A}{Theorems B, B' and A}}
+\subsection{Theorems B and A}
 
 \begin{proof}[Proof of Theorem~\ref{thm:B}]
-By Corollary~\ref{cor:covering}(1), $\{G_1,G_2,G_3,G_4\}$ is a covering family of four NIL sets.
-Proposition~\ref{prop:amplification} with $d=4$ gives $|\cF|\le20^q(19/20)^{\lceil q/4\rceil}$ for every common-$Q$
-family $\cF$ in a window configuration with $q$ windows; such configurations are exactly the families described in the
-theorem.  For $\cP_{8,q}$ this is the bound on $\hK_8(q)$.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~B$'$]
-The same argument with the covering family $\cK$ of Corollary~\ref{cor:covering}(2), which has at most $4560$ members,
-gives $|\cF|\le20^q(19/20)^{\lceil q/4560\rceil}$.  It uses Lemma~\ref{lem:casepairs}, which rests on
-Proposition~\ref{prop:local}, and Proposition~\ref{prop:monoid}, but not Proposition~\ref{prop:nil}.
+For each window apply Proposition~\ref{prop:local} to its own selector.  All chosen pairs use
+the same $H$, so Proposition~\ref{prop:amplification} with $d=1$ gives $20^q(19/20)^q=19^q$.
+For $q=0$ the configuration consists of one word.
 \end{proof}
 
 \begin{corollary}\label{cor:K}
-Let $K_8(q)$ be the largest size of a common-$Q$ block in $\cP_{8,q}$ (Definition~\ref{def:commonQ}), and $\hK_8(q)$ the
-largest size of a common-$Q$ family in $\cP_{8,q}$.  Then $K_8(q)\le\hK_8(q)\le20^q(19/20)^{\lceil q/4\rceil}$, and every
-common-$Q$ block in $\cP^{(t)}_{8,q}$ has at most $20^q(19/20)^{\lceil q/4\rceil}$ members.
+For every $q\ge1$ we have $\EC_8(q)\le\EF_8(q)\le19^q$, and every exchange chain
+in $\cP^{(r)}_{8,q}$ has at most $19^q$ words.
 \end{corollary}
 
 \begin{proof}[Proof of Theorem~\ref{thm:A}]
-Let $n=8q+2t$ with $q\ge1$ and $0\le t\le3$, and suppose that $\cD_n$ has a transitive (S)-system.  By
-Corollary~\ref{cor:reduction}, $\cP^{(t)}_{8,q}$ contains a common-$Q$ block with at least $20^q/(92q+8t-3)$ members.
-A common-$Q$ block is a common-$Q$ family, and $\cP^{(t)}_{8,q}$ is a window configuration with $q$ windows, so
-Theorem~\ref{thm:B} gives, with $y=\lceil q/4\rceil$,
+Suppose that $\cD_n$ has a transitive (S)-system and write $n=8q+2r$ with $q\ge1$ and
+$0\le r\le3$.  By Corollaries~\ref{cor:reduction} and~\ref{cor:K},
 \[
-\Bigl(\frac{20}{19}\Bigr)^y\le92q+8t-3\le368y+21 .
+ \frac{20^q}{92q+8r-3}\le19^q,
+ \qquad\text{so}\qquad (20/19)^q\le92q+8r-3\le92q+21.
 \]
-The function $f(y)=y\ln(20/19)-\ln(368y+21)$ satisfies $f'(y)>\ln(20/19)-1/y>0$ for $y\ge20$, and $f(221)>0$
-($221\ln(20/19)=11.3358\ldots$ and $\ln(368\cdot221+21)=\ln81349=11.3065\ldots$; in exact integer arithmetic,
-$20^{221}>81349\cdot19^{221}$).  Hence $y\le220$, that is $q\le880$ and $n\le8\cdot880+6=7046$.  Therefore $\cD_n$ has no
-transitive (S)-system for even $n\ge7048$.
+The ratio $(20/19)^q/(92q+21)$ increases for integral $q\ge19$, since
+$20(92q+21)-19(92(q+1)+21)=92(q-19)+21>0$.
+At $q=191$ exact integer arithmetic gives
+\[
+ 20^{191}>17593\cdot19^{191},\qquad 17593=92\cdot191+21.
+\]
+Thus $q\le190$ and $n\le8\cdot190+6=1526$, as required.
 \end{proof}
 
-\begin{remark}[Explicit threshold]\label{rem:threshold}
-The argument cannot reach any even $n$ with $8\le n\le7046$: for all $q\le880$ and $0\le t\le3$ the inequality
-$(20/19)^{\lceil q/4\rceil}\le92q+8t-3$ holds, as checked in exact integer arithmetic; the tightest case is $q=877$, $t=0$,
-where $(20/19)^{220}=79580.5\ldots$ and $92q-3=80681$.  With
-Theorem~B$'$ in place of Theorem~\ref{thm:B} the same argument gives $y=\lceil q/4560\rceil\le367$ (here $f(368)>0$ and
-$f(367)<0$ for $f(y)=y\ln(20/19)-\ln(419520y+21)$), and hence the threshold $n\ge8\cdot367\cdot4560+8=13{,}388{,}168$.
-Grouping windows by their local column sets (Remark~\ref{rem:grouping}(1)) would give $y=\lceil q/2^{44}\rceil\le813$ and
-the threshold $n\ge8(813\cdot2^{44}+1)\approx1.14\times10^{17}$.  In all cases the threshold reflects the method.
+\begin{remark}[The threshold]\label{rem:threshold}
+At $q=190$ even $20^{190}<(92\cdot190-3)19^{190}$.
+The same inequality with $190$ replaced by $q$ holds for $1\le q\le190$
+by direct integer comparison.  Thus this comparison alone cannot lower the threshold.
 \end{remark}
 
 \subsection{Theorem C}
 
-The proof of Theorem~\ref{thm:C} partitions $\cD_n$ into window configurations and controls the number of windows.
+We first estimate the time needed to find windows in a sequence of independent letters.  We then apply the estimate to two disjoint parts of a balanced word.
 
-\begin{definition}[Window selection]\label{def:selection}
-Let $w\in\cD_n$ and $m=n/2$, and let $h_t$ be the height of $w$ after $t$ letters (the number of letters $\pl$ minus the
-number of letters $\mi$ among the first $t$).  Starting with $t=0$, repeat while $t+8\le m$: if $h_t\ne0$, increase $t$ by
-one; if $h_t=0$, \emph{inspect} the letters $t+1,\dots,t+8$, \emph{select} them as a window if they form a word of
-$\cD_8$, and increase $t$ by eight in either case.  Let $Q(w)$ be the number of selected windows.
+\begin{definition}[Marking rule]\label{def:selection}
+Given $m\ge1$ letters, start at $t=0$.  While $t+8\le m$, increase $t$ by one if
+$\htt_t\ne0$.  If $\htt_t=0$, inspect letters $t+1,\dots,t+8$ and mark them as a window
+if they form a word of $\cD_8$.  After an inspection increase $t$ by eight, whether or not
+a window was marked.  Write $Q_m$ for the number of marked windows.
 \end{definition}
 
-\begin{lemma}[Windows]\label{lem:windows}
-\begin{enumerate}
-\item Call $w,w'\in\cD_n$ equivalent if they select windows at the same positions and agree outside the selected windows.
-Each equivalence class with $Q$ windows is a window configuration with $Q$ windows, and has $20^Q$ elements.
-\item There is an absolute constant $C$ such that for a uniformly random $w\in\cD_n$ and every integer $h\ge0$,
+\begin{lemma}[One end]\label{lem:windows}
+Let $\nu_m$ fix the first letter to $\pl$ and take the remaining $m-1$ letters independently
+and uniformly in $\{\pl,\mi\}$.  For an absolute constant $C$ and all integers $j\ge1$,
 \[
-\Pr\bigl(Q(w)<h\bigr)\le\frac{C(h+1)}{\sqrt n}.
+ \Pr_{\nu_m}(Q_m<j)\le \frac{Cj}{\sqrt m}.
 \]
+Consequently, for fixed $0<\eta<1$ we have
+$\mathbb E_{\nu_m}[\eta^{Q_m}]\le C/((1-\eta)\sqrt m)$.
+\end{lemma}
+
+\begin{proof}
+Run the rule on the corresponding infinite sequence with no time limit.
+Let $t_i$ be the time just before inspection $i$, with $t_1=0$, and let $\mathcal F_i$
+be the information through time $t_i$.  Each $t_i$ is a stopping time and is finite almost
+surely by recurrence of the simple symmetric random walk.  By independence after a stopping
+time, the conditional probability of success given $\mathcal F_i$ is $20/2^8$ for $i\ge2$.
+For $i=1$ it is $20/2^7$ because the first letter is fixed.
+
+Write $t_{i+1}=t_i+8+\delta_i$.  The delay $\delta_i$ is zero whenever the inspection ends at
+height zero, in particular on a success.  Otherwise, conditional on the letters through
+$t_i+8$, the strong Markov property identifies $\delta_i$ with the hitting time of zero for
+a walk started at $h=\htt_{t_i+8}$, where $1\le |h|\le8$.
+By the reflection principle~\cite[Chapter~III]{Fel68}, if $\zeta_k$ is a simple symmetric
+walk started at zero, the probability of avoiding zero for the next $k\ge1$ steps is
+\[
+ \Pr(-|h|<\zeta_k\le |h|)
+ \le 2|h|\binom{k}{\lfloor k/2\rfloor}2^{-k}
+ \le 16/\sqrt k .
+\]
+Thus $\mathbb E[\min(\delta_i,m)\mid\mathcal F_i]\le 1+32\sqrt m$ by summing the tail bound.
+
+Let $\kappa_j$ be the index of the $j$-th success and $S_i$ the indicator of success at
+inspection $i$.  The event $\{\kappa_j\ge i\}$ belongs to $\mathcal F_i$.
+For any nonnegative $X_i$, monotone convergence and conditioning give
+\[
+ \mathbb E\sum_{i\le\kappa_j}X_i
+ =\sum_{i\ge1}\mathbb E\bigl[\mathbf1_{\{\kappa_j\ge i\}}
+                              \mathbb E[X_i\mid\mathcal F_i]\bigr].
+\]
+Taking $X_i=S_i$ bounds the left side by $j$ and the right side below by
+$(20/256)\mathbb E\kappa_j$.  In particular $\kappa_j$ is finite almost surely.
+
+The $j$-th successful inspection ends at time
+$\sum_{i\le\kappa_j}(8+\delta_i)$ since $\delta_{\kappa_j}=0$.
+If this exceeds $m$, it still exceeds $m$ after each $\delta_i$ is replaced by
+$\min(\delta_i,m)$.  The event that this time exceeds $m$ is exactly $\{Q_m<j\}$.
+Applying Markov's inequality and the same conditional sum formula yields
+\[
+ \Pr_{\nu_m}(Q_m<j)
+ \le \frac{(9+32\sqrt m)\mathbb E\kappa_j}{m}
+ \le \frac{256\cdot41}{20}\,\frac j{\sqrt m}.
+\]
+Finally,
+\[
+ \mathbb E_{\nu_m}[\eta^{Q_m}]
+ =(1-\eta)\sum_{j\ge0}\eta^j\Pr_{\nu_m}(Q_m<j+1)
+ \le \frac C{(1-\eta)\sqrt m}.
+\]
+\end{proof}
+
+\begin{lemma}[Two ends]\label{lem:twoends}
+For $n\ge4$ put $m=\lfloor n/4\rfloor$.
+Given $w\in\cD_n$, let $w_L$ be its first $m$ letters and let $w_R$ be its last $m$ letters
+read backwards with every sign reversed.  Apply Definition~\ref{def:selection} to $w_L$
+and $w_R$ separately, returning the marked intervals of $w_R$ to their original positions in $w$.
+\begin{enumerate}
+\item Partition $\cD_n$ by the marked positions and the letters outside the marked windows.
+Each class is a window configuration with $Q_m(w_L)+Q_m(w_R)$ windows.
+\item For a uniform word $w\in\cD_n$, the joint law of $(w_L,w_R)$ is bounded pointwise by
+an absolute constant times $\nu_m\otimes\nu_m$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-(1) The procedure inspects letters only in blocks of eight starting at height $0$ and reads the heights only at the
-positions it visits, which are never inside an inspected block.  A selected block is a balanced word, so replacing it by
-another word of $\cD_8$ changes neither the heights at the visited positions nor the outcome of any inspection (the new
-block is again in $\cD_8$).  Hence the procedure runs identically on all words obtained in this way, and the class of $w$
-consists of exactly these $20^Q$ words.  The selected windows start and end at height $0$, so the segments between them,
-before the first and after the last, are balanced; hence the class is the window configuration of $w$ with the selected
-windows (Definition~\ref{def:config}).
+(1) The two inspected segments are disjoint.  The height of $w_R$ at time $t$ is the height
+of $w$ at time $n-t$, since $w$ has total height zero.  Reversing order and changing signs
+maps $\cD_8$ bijectively to itself.  Each marked window in the original word therefore
+belongs to $\cD_8$ and has both ends at height zero.  Replacing it by any word of $\cD_8$
+leaves the inspection successful and the height at its end unchanged.  The procedure visits
+no time strictly inside that interval.  Induction over the inspections on each side shows
+that every simultaneous replacement gives exactly the same marked positions.
+The nonempty gaps between windows and the portions before the first and after the last
+are balanced.  This proves the assertion, including the case of no marks.
 
-(2) We compare with an independent model.  Let $\xi_1=\pl$ and let $\xi_2,\xi_3,\dots$ be independent and uniform in
-$\{\pl,\mi\}$, and run the procedure on the infinite sequence $\xi$ (without the bound $t+8\le m$).  The prefix $w_2\cdots
-w_m$ of a uniform $w\in\cD_n$ with $j$ letters $\pl$ has probability $\binom{m-1}{m-1-j}/\binom{2m-2}{m-1}$, while in the
-model it has probability $2^{-(m-1)}$.  With the standard bounds $4^i/(2\sqrt i)\le\binom{2i}{i}\le4^i/\sqrt{\pi i}$
-($i\ge1$) the ratio is at most $\binom{m-1}{\lfloor(m-1)/2\rfloor}2^{m-1}/\binom{2m-2}{m-1}\le2\sqrt{2/\pi}<2$.  The event
-$\{Q(w)<h\}$ depends only on the first $m$ letters, and on them the procedure for $w$ and the procedure for the model
-agree up to time $m$.  Therefore $\Pr(Q(w)<h)\le2\,\Pr(T_h>m)$, where $T_h$ is the time at which the procedure on $\xi$
-completes its $h$-th selected window ($T_0=0$).
-
-In the model, let $\tau_1=0<\tau_2<\cdots$ be the times of the inspections.  The letters after $\tau_i$ are independent of
-the past, so the $i$-th inspection succeeds with probability $20/2^8$ given the past (with probability $20/2^7$ for
-$i=1$).  After a success $h_{\tau_i+8}=0$ and $\tau_{i+1}=\tau_i+8$.  After a failure $\tau_{i+1}=\tau_i+8+W_i$, where
-$W_i$ is the time a simple random walk started at $h_{\tau_i+8}\in\{-8,\dots,8\}$ needs to reach $0$.  By the reflection
-principle~\cite[Chapter~III]{Fel68}, a simple random walk started at $k\ne0$ stays away from $0$ for $s$ steps with
-probability $\Pr(-|k|<S_s\le|k|)$, where $S$ is a simple random walk started at $0$, and this is at most $2|k|\binom{s}{\lfloor s/2\rfloor}2^{-s}\le2|k|/\sqrt s$; hence
-$\Pr(W_i>s\mid\text{past})\le16/\sqrt s$, and $\mathbb E[\min(W_i,m)\mid\text{past}]\le1+32\sqrt m$.
-
-Let $K_h$ be the number of inspections up to and including the $h$-th success.  Then
-$T_h\le\sum_{i\le K_h}(8+W_i)$, and if $T_h>m$ then also $\sum_{i\le K_h}(8+\min(W_i,m))>m$.  For nonnegative
-summands $X_i$ whose conditional expectations given the past are at most $\mu$, and a random index $K$ such that the event
-$\{K\ge i\}$ is determined before the $i$-th summand, one has $\mathbb E\sum_{i\le K}X_i\le\mu\,\mathbb EK$; if the
-conditional expectations are at least $\mu$, then $\mathbb E\sum_{i\le K}X_i\ge\mu\,\mathbb EK$ (for bounded $K$ both
-follow from $\mathbb E\sum_{i\le K}X_i=\sum_i\mathbb E[\mathbf 1_{K\ge i}\,\mathbb E[X_i\mid\text{past}]]$, and in general by
-monotone convergence).  Applying the second form to the indicators of success, whose conditional expectations are at least
-$20/256$, with the bounded index $\min(K_h,N)$ (the sum is then at most $h$) and letting $N\to\infty$, gives
-$\mathbb EK_h\le256h/20$, and applying it to $X_i=8+\min(W_i,m)$ gives, by Markov's inequality,
+(2) Both $w_L$ and $w_R$ start with $\pl$.  For any prescribed pair with these first letters,
+the number of completions in the middle is at most
+$\binom{n-2m}{(n-2m)/2}$.  Each such pair has probability $2^{-2m+2}$ under the product law.
+By the central binomial coefficient estimates, the ratio of the probabilities is at most
 \[
-\Pr(T_h>m)\le\frac{\mathbb EK_h\,(9+32\sqrt m)}{m}\le\frac{256h}{20}\cdot\frac{41}{\sqrt m}.
+ \frac{2^{2m-2}\binom{n-2m}{(n-2m)/2}}{\binom{n-2}{n/2-1}}
+ =O\!\left(\sqrt{\frac{n}{n-2m}}\right)=O(1),
 \]
-With $m=n/2$ and the factor $2$ from the comparison, the claim follows for $h\ge1$; for $h=0$ the probability is $0$.
+since $n-2m\ge n/2$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:C}]
-Let $\cF\subseteq\cD_n$ be a common-$Q$ family for $L$, and let $a=(19/20)^{1/4}\in(0,1)$.  By
-Lemma~\ref{lem:windows}(1), $\cD_n$ is partitioned into window configurations $\cX$ with $Q_\cX$ windows and $20^{Q_\cX}$
-elements each, and $\cF\cap\cX$ is a common-$Q$ family in $\cX$.  By Theorem~\ref{thm:B},
-$|\cF\cap\cX|\le20^{Q_\cX}a^{Q_\cX}$, since $(19/20)^{\lceil Q/4\rceil}\le a^Q$; if $Q_\cX=0$, the class is a single
-word and the bound holds trivially.  Summing over the classes,
+Let $\cF\subseteq\cD_n$ be an exchange family, and set $\eta=19/20$.
+A class with $q$ marks in Lemma~\ref{lem:twoends} has $20^q$ words and contains at most
+$19^q$ words of $\cF$ by Theorem~\ref{thm:B}, applied in the original order of the letters.
+Averaging over the classes with weights proportional to their sizes gives
 \[
-\frac{|\cF|}{N_n}\le\sum_\cX\frac{|\cX|}{N_n}\,a^{Q_\cX}=\mathbb E\bigl[a^{Q(w)}\bigr]
+ \frac{|\cF|}{|\cD_n|}
+ \le\mathbb E_{\cD_n}\!\left[\eta^{Q_m(w_L)+Q_m(w_R)}\right]
+ \le C'\left(\mathbb E_{\nu_m}[\eta^{Q_m}]\right)^2
+ =O(1/n).
 \]
-for a uniform $w\in\cD_n$.  Writing $a^Q=\sum_{h\ge Q}(a^h-a^{h+1})$ and using Lemma~\ref{lem:windows}(2) in the form
-$\Pr(Q(w)\le h)=\Pr(Q(w)<h+1)\le C(h+2)/\sqrt n$,
-\[
-\mathbb E\bigl[a^{Q(w)}\bigr]=(1-a)\sum_{h\ge0}a^h\Pr\bigl(Q(w)\le h\bigr)
-\le\frac{C(1-a)}{\sqrt n}\sum_{h\ge0}a^h(h+2)=\frac C{\sqrt n}\Bigl(\frac a{1-a}+2\Bigr).
-\]
-Hence $\hM(n)\le C'N_n/\sqrt n$ with $C'=C(a/(1-a)+2)$.  Finally $N_n=\binom{n-2}{n/2-1}=\Theta(2^n/\sqrt n)$.
+The second inequality uses the pointwise comparison in Lemma~\ref{lem:twoends}(2).
+Independence is used only under the product law.  The last estimate follows from
+Lemma~\ref{lem:windows} and $m=\lfloor n/4\rfloor$.
+Now $\EC(n)\le\EF(n)$ and $|\cD_n|=\Theta(2^n/\sqrt n)$ give the result.
 \end{proof}
 
-\begin{remark}
-The constant $a/(1-a)+2$ is $79.48\ldots$ (with Theorem~B$'$ in place of Theorem~\ref{thm:B} one takes
-$a=(19/20)^{1/4560}$, and the constant is about $8.9\times10^4$).  The constant $C$ of Lemma~\ref{lem:windows} is not
-optimized, and the bound is not meant to be useful for moderate $n$.  Since $M(n)\le\hM(n)$, Theorem~\ref{thm:C} also
-bounds the largest common-$Q$ block.
-\end{remark}
+The same proof works for any fixed $0<\eta<1$ giving a density bound $\eta^q$ on
+each window configuration.  In particular, any fixed covering family
+of size $d$ suffices by Proposition~\ref{prop:amplification}, with $\eta=(19/20)^{1/d}$.
 
-\subsection{Potentials of common column-set form}
+\subsection{Potentials of selector form}
 
-\begin{corollary}[Common column-set potentials]\label{cor:commonL}
-Let $n\ge8$ be even.  There is no (S)-system on $\cD_n$ of the form $p_w=c-\chi_{R_w\cap L}$ $(w\in\cD_n)$ with a vector $c$
-and a column set $L$ that do not depend on $w$.  For $n=6$ such a system exists.
+\begin{corollary}[Potentials of selector form]\label{cor:selectorform}
+Let $n\ge8$ be even.  There is no (S)-system on $\cD_n$ of the form $p_w=\bar p-\chi_{R_w\setminus L}$ $(w\in\cD_n)$ with a
+vector $\bar p$ and a selector $L$ that do not depend on $w$.  For $n=6$ such a system exists.
 \end{corollary}
 
 \begin{proof}
-The vector $c$ cancels in $\chi_{R_v}+p_v-p_w$, so by Remark~\ref{rem:commonQ} such a system would make $\cD_n$ a
-common-$Q$ family for $L$, and then so would be every subfamily.  The twenty words $u\,(\pl\mi)^{(n-8)/2}$, $u\in\cD_8$,
-form a window configuration with one window, and by Theorem~\ref{thm:B} with $q=1$ a common-$Q$ family in it has at most
-$19$ members.  For $n=6$, the six words of $\cD_6$ in the order
+The vector $\bar p$ cancels in $\chi_{R_x}+p_x-p_y$, so by Remark~\ref{rem:selectorform} such a system would make $\cD_n$ an
+exchange family for $L$, and then so would be every subfamily.  The twenty words $u\,(\pl\mi)^{(n-8)/2}$, $u\in\cD_8$,
+form a window configuration with one window, and by Theorem~\ref{thm:B} with $q=1$ an exchange family in it has at most
+$19$ words.  For $n=6$, the six words of $\cD_6$ in the order
 $\pl\pl\mi\pl\mi\mi,\ \pl\pl\pl\mi\mi\mi,\ \pl\mi\pl\pl\mi\mi,\ \pl\pl\mi\mi\pl\mi,\ \pl\mi\pl\mi\pl\mi,\ \pl\mi\mi\pl\pl\mi$
-form a common-$Q$ block for
+form an exchange chain for
 $L=\{(2,1),(2,4),(2,5),(3,1),(3,5),(3,6),(4,1),(4,3),(4,5),(4,6),(5,4),(6,5)\}$, as one checks for each of the fifteen
-pairs; by Remark~\ref{rem:commonQ} this gives an (S)-system of the stated form (with $c=0$), transitive for the reversed
-order.
+pairs.  By Remark~\ref{rem:selectorform} this gives an (S)-system of the stated form (with $\bar p=0$), transitive for the
+order given.
 \end{proof}
 
-\begin{corollary}[Covering by common-$Q$ families]\label{cor:cover}
-Let $n=8q+2t$ with $q\ge1$ and $0\le t\le3$.  If $\cD_n$ is the union of $h$ common-$Q$ families (for possibly different
-column sets), then $h\ge(20/19)^{\lceil q/4\rceil}$.  In particular, for every (S)-system on $\cD_n$, a partition of
-$\cD_n$ into parts on each of which the potentials have the form $p_w=c_i-\chi_{R_w\cap L_i}$ has at least
-$(20/19)^{\lceil q/4\rceil}$ parts.
+\begin{corollary}[Unions of exchange families]\label{cor:cover}
+Let $n=8q+2r$ with $q\ge1$ and $0\le r\le3$.  If $\cD_n$ is the union of exchange families (for possibly different
+selectors), then there are at least $(20/19)^q$ of them.  In particular, for every (S)-system on
+$\cD_n$, a partition of $\cD_n$ into parts on each of which the potentials have the selector form, with a vector and a
+selector that depend on the part, has at least $(20/19)^q$ parts.
 \end{corollary}
 
 \begin{proof}
-Restricting the covering to $\cP^{(t)}_{8,q}$ and applying Theorem~\ref{thm:B} to each part gives
-$20^q\le h\cdot20^q(19/20)^{\lceil q/4\rceil}$.  For the second statement, the restriction of an (S)-system to a part
-on which $p_w=c_i-\chi_{R_w\cap L_i}$ makes that part a common-$Q$ family for $L_i$ (Remark~\ref{rem:commonQ}).
+By Theorem~\ref{thm:B}, each of the families meets $\cP^{(r)}_{8,q}$ in at most $19^q$
+words, and together they contain all $20^q$ words of $\cP^{(r)}_{8,q}$.  For the second statement, the restriction of
+an (S)-system to a part on which the potentials have the selector form for a selector $L$ makes that part an exchange
+family for $L$ (Remark~\ref{rem:selectorform}).
 \end{proof}
 
-The second statement says nothing about pairs of words in different parts; it is a lower bound on the complexity of the
-potentials of an (S)-system, not a proof that no (S)-system exists.
+\subsection{Windows of other lengths}
+
+For even $m\ge2$ extend Definition~\ref{def:nil} by using words of $\cD_m$ and selectors
+in $[m]^2$ with terminals $a_1,b_1,a_m,b_m$.  The monoid and the set $H$ are unchanged.
+
+\begin{proposition}\label{prop:length}
+Every local selector for length $m$ admits a rejecting pair if and only if $m\ge8$.
+For all these lengths one can choose the pair with both states in $H$.
+\end{proposition}
+
+\begin{proof}
+Take any selector $L$ for length $m+2$ and restrict it to $L_0=L\cap[m]^2$.
+For $x,y\in\cD_m$ put $x'=x\pl\mi$ and $y'=y\pl\mi$.
+By Lemma~\ref{lem:concat} the two linking cells and the piece of the final factor
+belong to both extended pieces.  Therefore
+\[
+ \st(B^L_{x'y'})=\st(B^{L_0}_{xy})\odot\st(R_{\pl\mi})=\st(B^{L_0}_{xy})
+\]
+by Lemma~\ref{lem:gluing} and Proposition~\ref{prop:monoid-structure}.
+The same holds for the reverse exchange.  Hence the stated property passes from $m$ to
+$m+2$, preserving the two states.  Proposition~\ref{prop:local} starts the induction at $8$.
+The selector of Corollary~\ref{cor:selectorform} at $m=6$ gives an accepted state in
+at least one direction for every pair, ruling out a rejecting pair.
+By the same implication the property also fails at $m=2,4$.
+\end{proof}
+
+For $q$ windows ranging independently over $\cD_m$ with a common even length $m\ge8$,
+the resulting bound is $(|\cD_m|-1)^q$.
+Indeed, the proofs of Lemma~\ref{lem:rails} and Proposition~\ref{prop:product} use only
+that the window length is even and its path has fixed ends.  With $m$ in place of $8$,
+collapse one pair in each window as in Lemma~\ref{lem:cube} and use Proposition~\ref{prop:length}.
 
 % ===========================================================================
 \section{Concluding remarks}\label{sec:end}
 
-\subsection*{Where transitivity is used}
-Transitivity enters the proof of Theorem~\ref{thm:A} only in Section~\ref{sec:thresholds} (Lemmas~\ref{lem:threshold}
-and~\ref{lem:fewblocks} and Proposition~\ref{prop:switch}), which splits a transitive (S)-system into at most $2s+1$
-common-$Q$ blocks.  All other steps --- the monoid of states, the local
-obstruction, the NIL sets and the cube lemma --- hold for common-$Q$ families without any order (Theorems~\ref{thm:B}
-and~\ref{thm:C}).
-Conjecture~\ref{conj:S} remains open.  A disproof along these lines would need, for arbitrary potentials, a substitute for
-Lemma~\ref{lem:fewblocks}: a decomposition of an (S)-system into few parts whose exchanges, including those between
-different parts, are controlled by common column sets.  Conversely, by Corollary~\ref{cor:cover}, a construction of
-(S)-systems for large $n$ must use potentials that split into exponentially many common column-set classes, and the
-exchanges between words of different classes must then carry the whole burden.
+Transitivity enters the proof of Theorem~\ref{thm:A} through the thresholds of
+Section~\ref{sec:thresholds}.  For an arbitrary (S)-system, a decomposition into
+$e^{o(n)}$ parts of selector form would already contradict Corollary~\ref{cor:cover}
+for sufficiently large $n$.  This argument would require control only within each part.
+The existence of such a decomposition for arbitrary potentials remains unresolved.
 
-\subsection*{Open problems}
+The following questions are open.
 \begin{enumerate}
-\item Does $\cD_n$ have an (S)-system for every even $n$ (Conjecture~\ref{conj:S})?  The first open case is $n=12$.
-\item How far must the potentials of an (S)-system be from the common column-set form?  For instance, what is the
-largest subfamily of $\cD_n$ on which the potentials of an (S)-system can have that form (such a subfamily is a
-common-$Q$ family, so Theorem~\ref{thm:C} bounds its size by $O(|\cD_n|/\sqrt n)$), and how are the exchanges between
-such subfamilies constrained?
-\item What is the least size $d_{\min}$ of a covering family of NIL sets (Definition~\ref{def:covering})?  We know
-$1\le d_{\min}\le4$, and four is the least number of NIL sets that contain every member of $\cK$
-(Remark~\ref{rem:nil}(3)); since each local column set needs only one of its pairs, a finer local analysis might give
-fewer.  With $d_{\min}=1$, Proposition~\ref{prop:amplification} would give the bound $19^q$.  The exponent $1/2$ in
-Theorem~\ref{thm:C} comes from selecting windows in the first half of the word; whether $\hM(n)$ or $M(n)$ is
-$o(|\cD_n|/\sqrt n)$ is not addressed here.
-\item Windows of other lengths: for which $r$ does every local column set of a window of length $r$ admit a null pair,
-and what are the resulting constants?
+\item Does $\cD_n$ admit an (S)-system for every even $n$ as in Conjecture~\ref{conj:S}?
+The first open case is $n=12$.  What is the first even $n$ for which transitivity fails?
+\item How large can a subfamily of $\cD_n$ be on which the potentials of an (S)-system
+have selector form?  What constraints do valid directions between different parts impose?
+\item What is the order of growth of $\EF(n)$ and $\EC(n)$?
+Is the bound $O(|\cD_n|/n)$ sharp for either quantity?
+\item How small can the base in an exponential upper bound for $\EF_8(q)$ be?
+What bounds can be obtained by collapsing several pairs in a window, or by using
+other even lengths $m\ge8$?
 \end{enumerate}
 
 % ===========================================================================
 \appendix
-\section{Hand proofs for \texorpdfstring{$\cK_0$ and $\cK_2$}{K0 and K2} in the monoid lemma}\label{app:defects}
+\section{Covering all pairs of given excesses}\label{app:defects}
 
-The main proof uses Propositions~\ref{prop:monoid} and~\ref{prop:nil} as computer-verified statements.  For the members
-of $\cK_0$ and $\cK_2$, and for the NIL property of the sets $G_1$ and $G_2$ of Proposition~\ref{prop:nil}, there are also
-short proofs, which we give here; $\cK_1$ is used only through the computation.  Words in $a,b$ may be assumed to contain
-no factor $s_0$.
+The local obstruction needs just one suitable word pair for each selector.
+Here we ask how many rejecting sets are needed to contain every member of a
+specified family $\cK$ of state pairs.  The answer is four even though $d_{\min}=1$.
+This appendix is independent of the SAT calculation.
 
-For a product $s_1\odot\cdots\odot s_k$ of states in $\cS$ we use realizations $\Lambda_i$ of the states $s_i$ (proof of
-Proposition~\ref{prop:monoid-structure}) and the glued graph $\Lambda=\Lambda_1\circ\cdots\circ \Lambda_k$, whose state is the product
-(Lemma~\ref{lem:gluing}).  By Lemma~\ref{lem:accept}, the product is accepted if and only if $\Lambda$, with roots $\tau_2$ of
-$\Lambda_1$ and $\tau_3$ of $\Lambda_k$, has an assignment.  In $\Lambda$ the terminal $\tau_3$ of $\Lambda_i$ is joined to $\tau_2$ of $\Lambda_{i+1}$
-and $\tau_4$ of $\Lambda_i$ to $\tau_1$ of $\Lambda_{i+1}$.
+For $i\in\{-2,\dots,2\}$ let $\Omega_i\subseteq\cT$ be the set of states of excess $i$ (Lemma~\ref{lem:excess}), and let
+$\widehat\Omega_i=\Omega_i\cup\{\bot\}$.  We write $\{s,s'\}$ for the set with elements $s,s'\in\cT_\bot$, allowing $s=s'$, and put
+\begin{align*}
+\cK_0&=\bigl\{\{s,s'\}:s,s'\in\widehat\Omega_0,\ \text{neither $s$ nor $s'$ accepted}\bigr\},\\
+\cK_1&=\bigl\{\{s,s'\}:s\in\widehat\Omega_1,\ s'\in\widehat\Omega_{-1},\ \text{neither $s\odot s'$ nor $s'\odot s$ accepted}\bigr\},\\
+\cK_2&=\bigl\{\{s,s'\}:s\in\widehat\Omega_2,\ s'\in\widehat\Omega_{-2}\bigr\},
+\end{align*}
+and $\cK=\cK_0\cup\cK_1\cup\cK_2$.  The set $\{\bot\}$ belongs to all three.
 
-\begin{lemma}\label{lem:firstlast}
-Let $s_1,\dots,s_k\in\cS$ and suppose that $s_1\odot\cdots\odot s_k$ is accepted.
-\begin{enumerate}
-\item In $s_1$, the block of $2$ has $\gamma=0$, and the block of $1$ is not the singleton $\{1\}$ with $\gamma=0$.
-Symmetrically, in $s_k$, the block of $3$ has $\gamma=0$, and the block of $4$ is not $\{4\}$ with $\gamma=0$.
-\item Not every $s_i$ has $2$ and $3$ in a common block.
-\item If $s_1,\dots,s_{j-1}$ all have $2$ and $3$ in a common block, then in $s_j$ the block of $2$ has $\gamma=0$;
-symmetrically from the right.
-\item No two consecutive states $s_i,s_{i+1}$ have, respectively, a block of $3$ with $\gamma=1$ and a block of $2$
-with $\gamma=1$.
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-(1) The component of $\tau_2(\Lambda_1)$ in $\Lambda$ contains the root $\tau_2(\Lambda_1)$ and the component of $\tau_2$ in $\Lambda_1$, whose
-cycle rank is $\gamma$; cycle ranks do not decrease under gluing, so $e+g\ge2$ if $\gamma=1$.  If the block of $1$ is
-$\{1\}$ with $\gamma=0$, the component of $\tau_1(\Lambda_1)$ in $\Lambda_1$ is a tree containing no other terminal; no bridge
-touches it, so it is a tree component of $\Lambda$ without roots.  In both cases Lemma~\ref{lem:assign} gives no assignment.
-The right-hand statements are symmetric.  (2) The bridges join $\tau_3(\Lambda_i)$ to $\tau_2(\Lambda_{i+1})$, so the two roots lie in
-one component.  (3) As in (2), the root $\tau_2(\Lambda_1)$ is joined to $\tau_2(\Lambda_j)$; if the component of $\tau_2$ in $\Lambda_j$
-has a cycle, the root component has $e+g\ge2$.  (4) The bridge between $\tau_3(\Lambda_i)$ and $\tau_2(\Lambda_{i+1})$ joins two
-components with cycles, giving cycle rank at least $2$.
-\end{proof}
-
-\begin{proposition}\label{prop:G12}
-$G_1$ and $G_2$ are NIL sets.
+\begin{proposition}\label{prop:monoid}
+Every member of $\cK$ is rejecting.  The least number of rejecting sets such that
+each member of $\cK$ is contained in one of them is four.
 \end{proposition}
 
 \begin{proof}
-Let $x_1\cdots x_k$ be a nonempty word over $G_1$.  If some $x_i$ is $\bot$, the product is $\bot$.  Otherwise
-$x_1\in\cS$ has $\gamma=1$ on the block of $2$, or has $\{1\}$ as a block with $\gamma=0$; by
-Lemma~\ref{lem:firstlast}(1) the product is not accepted.  The proof for $G_2$ uses the last letter and the symmetric
-part of Lemma~\ref{lem:firstlast}(1).
+An accepted product gives a path from $\alpha$ to $\beta$ by Lemma~\ref{lem:relations}.
+A term $\bot$ permits no transition.  For a pair in $\cK_0$ every step preserves
+cardinality.  Starting at $\alpha$, the first step that reaches $\beta$ would therefore
+be a transition from $\alpha$ to $\beta$, so that term would be accepted.
+For $\cK_2$ no first step is possible from a singleton.
+
+For $\cK_1$ each step changes cardinality by one.  At even times the boundary condition
+is a singleton, and at odd times it is $\varnothing$ or $I$.  The first visit to
+$\beta$ occurs at an even time at least two.  Two steps earlier the path must be at
+$\alpha$, the only other singleton.  Those two steps consist of one increase and one
+decrease, so either $s\odot s'$ or $s'\odot s$ is accepted.  This contradicts the
+definition of $\cK_1$.  Thus every member of $\cK$ is rejecting, and
+Proposition~\ref{prop:cuts} gives the upper bound of four.
+
+For the matching lower bound write $0$ for $\varnothing$ and $F$ for $I$ in the table.
+The middle column lists the union of the transitions of the two states, obtained by
+leaving one terminal unfilled in each tree block.  The last column gives the unique
+$U$ containing $\alpha$ and excluding $\beta$ that is preserved by both states.
+\[
+\begin{array}{c|c|c}
+ \text{pair}&\text{transitions}&U\\ \hline
+ \{1|2|3|\ol4,\ \ol{124}|3\}
+   & F\to\beta,\ 0\to\beta & \{\alpha\}\\
+ \{14|2|3,\ \bot\}
+   & \alpha\to0,\ F\to\beta & \{\alpha,0\}\\
+ \{\bot,\ \ol{14}|23\}
+   & \alpha\to F,\ 0\to\beta & \{\alpha,F\}\\
+ \{\ol1|2|3|4,\ \ol{134}|2\}
+   & \alpha\to0,\ \alpha\to F & \{\alpha,0,F\}
+\end{array}
+\]
+Each row belongs to $\cK_1$ by the excesses and the absence of a two-step path
+from $\alpha$ to $\beta$.  By Proposition~\ref{prop:cuts} a rejecting set containing
+two rows would preserve a common $U$ for those rows.  The four different entries in
+the last column rule this out.
 \end{proof}
 
-\begin{proposition}\label{prop:case3}
-Every member of $\cK_2$ is contained in $G_1$; in particular it is a NIL set.
-\end{proposition}
-
-\begin{proof}
-Write $\omega(s)=\sum_\beta(e(\beta)+\gamma(\beta)-1)=2+\sum_\beta\gamma(\beta)-|\pi|$.  If $\omega(a)=2$, every block of
-$a$ has $\gamma=1$, in particular the block of $2$.  If $\omega(b)=-2$, then $|\pi|=4$ and all $\gamma=0$, so the block of
-$1$ is $\{1\}$ with $\gamma=0$.  Hence $\cS^2_\bot\cup\cS^{-2}_\bot\subseteq G_1$, and Proposition~\ref{prop:G12}
-applies.
-\end{proof}
-
-\begin{proposition}\label{prop:case1}
-Every member of $\cK_0$ is a NIL set.
-\end{proposition}
-
-\begin{proof}
-Let $x\in\cS$ have excess $0$ and not be accepted.  Since the contributions $e(\beta)+\gamma(\beta)-1$ sum to $0$ and not
-all vanish, some block has $e(\beta)+\gamma(\beta)\ge2$.  Accordingly $x$ has at least one of the following
-\emph{defects}: $\mathrm T$ ($2$ and $3$ lie in a common block), $\mathrm L$ (the block of $2$ has $\gamma=1$), $\mathrm R$
-(the block of $3$ has $\gamma=1$).  Let $D(x)\subseteq\{\mathrm T,\mathrm L,\mathrm R\}$ be the nonempty set of defects of
-$x$.  By Lemma~\ref{lem:firstlast}(1), in a word with accepted product the first letter has no $\mathrm L$ and the last
-letter has no $\mathrm R$.
-
-Let $\{a,b\}\in\cK_0$ with $a,b\in\cS$ (if $a$ or $b$ is $\bot$, words containing it have product $\bot$ and the
-remaining words are powers of the other letter, which are covered by taking $a=b$ below), and suppose a word $x_1\cdots x_k$ in $a,b$
-has an accepted product.  If $\mathrm T\in D(a)\cap D(b)$, Lemma~\ref{lem:firstlast}(2) gives a contradiction.  Otherwise
-we may assume $\mathrm T\notin D(a)$, so $D(a)\subseteq\{\mathrm L,\mathrm R\}$, and that the word contains $a$ (if it
-contains only $b$ and $\mathrm T\notin D(b)$, exchange the names; if $\mathrm T\in D(b)$ use
-Lemma~\ref{lem:firstlast}(2)).
-
-Suppose $\mathrm L\in D(a)$ and let $x_j$ be the first $a$.  Then $j>1$, and $x_1=\dots=x_{j-1}=b$ with
-$\mathrm L\notin D(b)$.  If $\mathrm T\in D(b)$, Lemma~\ref{lem:firstlast}(3) contradicts $\mathrm L\in D(a)$.  If
-$\mathrm T\notin D(b)$, then $D(b)=\{\mathrm R\}$, and $x_{j-1}=b$, $x_j=a$ contradict Lemma~\ref{lem:firstlast}(4).
-
-Suppose $\mathrm L\notin D(a)$, so $D(a)=\{\mathrm R\}$, and let $x_j$ be the last $a$.  Then $j<k$, and
-$x_{j+1}=\dots=x_k=b$ with $\mathrm R\notin D(b)$.  If $\mathrm T\in D(b)$, the right-hand version of
-Lemma~\ref{lem:firstlast}(3) contradicts $\mathrm R\in D(a)$.  If $\mathrm T\notin D(b)$, then $D(b)=\{\mathrm L\}$, and
-$x_j=a$, $x_{j+1}=b$ contradict Lemma~\ref{lem:firstlast}(4).
-\end{proof}
-
-\begin{remark}
-For actual window exchanges, these arguments correspond to a classification of the components of $C_{uv}$ that violate
-the assignment criterion (cycle rank at least two, both roots in one component, a root in a component with a cycle,
-trees without roots).  The members of $\cK_1$ can be analysed in the same terms, but we have no hand proof for all of
-them.
+\begin{remark}[Finite counts]\label{rem:counts}
+For reference, enumeration gives $|\cK_0|=253$, $|\cK_1|=303$, $|\cK_2|=32$ and
+$|\cK|=586$.  Among the $95$ states there are $53$ distinct boundary relations.
+In the order of the last column of the table the four submonoids $H_U$ have sizes
+$66,45,77,66$.  The first, $H$, contains $444$ of the $586$ members of $\cK$.
+These counts are reproduced by the programs in Appendix~\ref{app:repro}.
 \end{remark}
 
 \section{Reproducing the computations}\label{app:repro}
 
-All computations of this paper are reproduced by the repository
-\url{https://github.com/t-shoudai/transitive-switching-potentials}, which contains the LaTeX source of this paper, the
-programs, the formulas, the certificates and the expected outputs, and nothing else; the version that corresponds to this
-paper is tagged \texttt{v1.0.0}.  Its file \texttt{README.md} lists, for each statement of the
-paper that uses a computation, the program that checks it, and the command that runs all checks.  The programs need
-Python~3 (they were run with Python~3.13); the generation and evaluation of formulas need PySAT~\cite{IMM18}, and the
-proofs are checked with DRAT-trim~\cite{WHH14}.  The verification takes about half a minute, and the second
-implementations about six minutes.  Besides the source of this paper, the repository has four parts.
-\begin{enumerate}
-\item \texttt{verify/}: the verification, written directly from the definitions of this paper.
-\begin{itemize}
-\item \texttt{check\_monoid.py} and \texttt{check\_nil\_sets.py}: Definitions~\ref{def:state} and~\ref{def:compose},
-Proposition~\ref{prop:monoid-structure} and Lemmas~\ref{lem:gluing}, \ref{lem:accept} and~\ref{lem:excess} exhaustively,
-and Propositions~\ref{prop:monoid} and~\ref{prop:nil} and Remark~\ref{rem:nil}(1),(3) by the closure computations of
-Section~\ref{sec:finite}.
-\item \texttt{formulas.py} and \texttt{check\_formulas.py}: the formulas of Definition~\ref{def:Phi}, generated and
-compared with the stored ones, and tests of the encoding.
-\item \texttt{check\_proofs.sh}: the fourteen proofs, checked with DRAT-trim.
-\item \texttt{check\_thresholds.py}: the explicit numbers of Sections~\ref{sec:thresholds} and~\ref{sec:proofs}, in
-exact integer arithmetic.
-\item \texttt{check\_random.py}: Propositions~\ref{prop:product} and~\ref{prop:amplification}, Lemma~\ref{lem:cube} and
-Lemma~\ref{lem:casepairs}, compared with direct basis tests on seeded random instances.
-\item \texttt{check\_small\_systems.py}: the (S)-systems on $\cD_n$ for $n\le10$ mentioned in the introduction, and the
-example for $n=6$ in Corollary~\ref{cor:commonL}; neither is used in the proofs.
-\end{itemize}
-\item \texttt{crosscheck/}: second implementations of the monoid, of the NIL sets and of the encoding, written from the
-text of this paper without the programs of \texttt{verify/} (Remark~\ref{rem:audit}).  Both implementations were
-written with Claude, the second in separate sessions; they are independent as programs, but not in the system that
-wrote them.
-\item \texttt{discovery/}: how the data were found, which the verification does not use: the greedy procedure of
-Remark~\ref{rem:nil}(2), which reproduces $G_3$ and $G_4$; the commands that produced the proofs with
-CaDiCaL~1.5.3~\cite{BFFH20}, which reproduce the stored proofs byte for byte; and the same formulas solved by Glucose,
-MiniSat and Lingeling through PySAT, all of which report them unsatisfiable.
-\item \texttt{data/}: the four NIL sets as explicit lists, the fourteen formulas and proofs, their SHA-256 digests, and
-the (S)-systems on $\cD_4,\dots,\cD_{10}$.
-\end{enumerate}
+The accompanying verification package contains this source in \texttt{paper/main.tex}.
+The intended release is \texttt{v1.2.0} of
+\url{https://github.com/t-shoudai/transitive-switching-potentials}.
+The package can be checked from its root directory using the following command
+with the executable paths substituted.
+\begin{verbatim}
+DRAT_TRIM=/path/to/drat-trim CAKE_LPR=/path/to/cake_lpr \
+  sh run_all.sh --strict
+\end{verbatim}
+The \texttt{README.md} gives the tool versions and instructions for individual checks.
+Strict mode requires the proof checkers and the Z3 cross-check.
 
-The table lists the formulas used in the proof of Proposition~\ref{prop:local}, with the sizes of the formulas and of
-their DRAT proofs and the first sixteen hexadecimal digits of the SHA-256 digests of the uncompressed files; each proof
-is verified by DRAT-trim against its formula.
-
+\subsection*{The certificate}
+The files \texttt{escape.cnf}, \texttt{escape.drat} and \texttt{escape.lrat} are stored
+compressed with \texttt{xz} under \texttt{data/}.  The file \texttt{data/SHA256SUMS}
+contains the SHA-256 digests of the uncompressed files.  The first sixteen hexadecimal
+digits are given below.
 \begin{center}
-\footnotesize
-\begin{tabular}{ccrrrcc}
-$k$ & formula & variables & clauses & DRAT bytes & SHA-256 of the formula & SHA-256 of the proof\\\hline
-0 & $\Phi^{=}_{0}$ & 16888 & 53572 & 1122 & \texttt{b3bce9c217782f29} & \texttt{850cdce1e9f39ab1}\\
-1 & $\Phi^{=}_{1}$ & 17648 & 54812 & 16820 & \texttt{1d4f511ead7dfaad} & \texttt{506a5b2c7e8d0d4a}\\
-2 & $\Phi^{=}_{2}$ & 18048 & 55612 & 63919 & \texttt{63057c7f6f3eaf75} & \texttt{56a7c24e70ac5eba}\\
-3 & $\Phi^{=}_{3}$ & 18368 & 56252 & 1489813 & \texttt{e0fff506365f5ff6} & \texttt{d781fd66c8a1daaa}\\
-4 & $\Phi_{4}$ & 54104 & 169424 & 4422320 & \texttt{69495a6ff234435f} & \texttt{172ddd467b531cff}\\
-5 & $\Phi_{5}$ & 54264 & 169744 & 4430769 & \texttt{271dbfed64b14af1} & \texttt{32558b9c138e9aee}\\
-6 & $\Phi_{6}$ & 54344 & 169904 & 5313565 & \texttt{fc0136dba4a4d697} & \texttt{570a608c9179a54d}\\
-7 & $\Phi_{7}$ & 54344 & 169904 & 4946268 & \texttt{4f91bd0df11621e5} & \texttt{3808c49a0cdc2f73}\\
-8 & $\Phi_{8}$ & 54264 & 169744 & 4356015 & \texttt{183cf70aa6693c2e} & \texttt{c48c1264aee9011f}\\
-9 & $\Phi_{9}$ & 54104 & 169424 & 4300221 & \texttt{db8862df8734493a} & \texttt{a9679db3ca7afa89}\\
-10 & $\Phi^{=}_{10}$ & 18368 & 56252 & 1518366 & \texttt{4aa21123309a5dbf} & \texttt{afc8dd446c20eedc}\\
-11 & $\Phi^{=}_{11}$ & 18048 & 55612 & 55341 & \texttt{ec2b5c4545c6151b} & \texttt{17e4e7aca89e76d2}\\
-12 & $\Phi^{=}_{12}$ & 17648 & 54812 & 8386 & \texttt{58626b359b152838} & \texttt{b0bb248ea85d487b}\\
-13 & $\Phi^{=}_{13}$ & 16888 & 53572 & 734 & \texttt{896b0d5f0efd685a} & \texttt{3e56996556cd1926}
+\begin{tabular}{lrr}
+file & bytes & SHA-256 prefix\\ \hline
+\texttt{escape.cnf}  & $1{,}091{,}418$ & \texttt{c6f3c498c13705a5}\\
+\texttt{escape.drat} & $3{,}351{,}789$ & \texttt{2e443d2e4091bd86}\\
+\texttt{escape.lrat} & $2{,}674{,}495$ & \texttt{6ea32fcf7e7c704f}
 \end{tabular}
 \end{center}
+The program \texttt{verify/escape.py} numbers the selector variables by the
+lexicographic order of $U_8$, starting at one.  It visits the pairs $u<v$ in lexicographic
+order, allocating $z_{uv}$ followed by the variables for $(u,v)$ and then $(v,u)$.
+Within a direction it visits cells in lexicographic order and allocates the variable at
+$a_i$ before the one at $b_j$ when both exist.  The first literal of each clause is
+the negation of its activating literal.  The verifier compares the regenerated formula
+byte for byte with the stored formula.  To generate a fresh DRAT proof,
+\texttt{discovery/generate.py} uses CaDiCaL through PySAT~\cite{IMM18}.
 
-\section{The sets \texorpdfstring{$G_3$ and $G_4$}{G3 and G4}}\label{app:sets}
+The verification checks the DRAT proof with DRAT-trim and checks both the stored and
+freshly converted LRAT proofs with \texttt{cake\_lpr}.  For the latter the success
+line \texttt{s VERIFIED UNSAT} and a zero exit status are both required.
+Truncating the proof or changing a reference gives negative controls.
 
-We use the notation of Section~\ref{sec:finite}: a state is written as its blocks separated by vertical bars, with a bar
-over every block $\beta$ with $\gamma(\beta)=1$.  The set $G_3$ consists of $\bot$ and all states except the following
-$23$:
-\begin{gather*}
-124|3,\ 12|34,\ 134|2,\ 13|24,\ 13|\ol{24},\ \ol{13}|24,\ \ol{13}|\ol{24},\ 14|\ol{23},\ \ol{14}|\ol{23},\\
-12|3|4,\ 12|3|\ol4,\ 13|2|4,\ 13|2|\ol4,\ 14|2|3,\ \ol{14}|2|3,\ 1|24|3,\ \ol1|24|3,\\
-1|2|34,\ \ol1|2|34,\ 1|2|3|4,\ 1|2|3|\ol4,\ \ol1|2|3|4,\ \ol1|2|3|\ol4 .
-\end{gather*}
-They include the ten accepted states; $G_3$ has $72$ elements and contains $s_0=14|23$.  The set $G_4$ consists of the
-following $26$ elements:
-\begin{gather*}
-\bot,\ \ol{123}|4,\ 14|\ol{23},\ 1|\ol{234},\ \ol{12}|3|4,\ \ol{12}|\ol3|4,\ \ol{13}|2|4,\ \ol{13}|\ol2|4,\
-1|\ol{23}|\ol4,\ \ol1|\ol{23}|4,\ 14|2|3,\ 14|2|\ol3,\ 14|\ol2|3,\\
-14|\ol2|\ol3,\ 1|\ol{24}|3,\ 1|\ol{24}|\ol3,\ 1|2|\ol{34},\ 1|\ol2|\ol{34},\ 1|2|3|\ol4,\ 1|2|\ol3|\ol4,\
-1|\ol2|3|\ol4,\ 1|\ol2|\ol3|\ol4,\\
-\ol1|2|3|4,\ \ol1|2|\ol3|4,\ \ol1|\ol2|3|4,\ \ol1|\ol2|\ol3|4 .
-\end{gather*}
-The verification material (Appendix~\ref{app:repro}) lists all four sets element by element in machine-readable form.
+\subsection*{Additional checks}
+A separate formulation in \texttt{crosscheck/other\_model.py} uses one endpoint choice per
+cell and the three possible root sets of~\eqref{eq:roots}.  Z3~\cite{MB08} reports
+unsatisfiability.  Allowing the fourth output, $\alpha$, gives a satisfiable control
+instance, since the empty selector then works for every pair.
+The cross-checks reconstruct all clauses independently of the generator and compare the
+$380$ directional groups of clauses at $100$ selectors with the component criterion of Lemma~\ref{lem:assign}.
+These tests are independent of the certificate check.
 
-% ===========================================================================
+The finite counts in Remark~\ref{rem:counts} are computed by enumerating the partitions
+with their cycle bits, forming the multiplication table and choosing the unfilled terminal
+in each tree block.  The programs check the composition rule on all $95^2$ products,
+associativity on all $95^3$ triples and the four rows in Appendix~\ref{app:defects}.
+They also check the threshold comparisons, the small examples, and samples of the window
+and cube constructions.  The proofs of the general structural and probabilistic statements
+are given in the text.
+
+\Needspace{13\baselineskip}
 \section*{Acknowledgments and use of AI systems}
+The author is grateful to the researchers and engineers at OpenAI and Anthropic who developed ChatGPT and Claude,
+respectively, and to the scientists whose pioneering work made these systems possible.
 
-This paper is the outcome of an extended collaboration between the author and two AI systems, ChatGPT (OpenAI) and
-Claude (Anthropic, used through Claude Code), both of which contributed substantially to its mathematical content.
-ChatGPT contributed mainly to the overall strategy of the proof and to its central arguments, and examined and corrected
-the proofs.  Claude contributed mainly to the development and review of the arguments and to the finite computations and
-their verification, including the SAT encodings and their certificates, and assisted in preparing this manuscript and
-the verification material.  The author posed the research problem, determined and repeatedly corrected the direction of
-the research, verified the arguments and the computations, and evaluated the results.  Neither system is an author of
-this paper; the author bears final responsibility for its contents.
+The author used ChatGPT (OpenAI, including Codex) and Claude (Anthropic, through Claude Code)
+in the research and preparation of the manuscript.  Both systems contributed substantially
+to the mathematics.  ChatGPT contributed to the overall proof strategy, the boundary relations,
+the common rejecting submonoid, the encoding of its local obstruction and the two-ended
+probability estimate.  Claude contributed to developing and reviewing the arguments,
+the finite monoid computations, earlier SAT encodings and the verification of certificates.
+Both systems assisted with writing, checking proofs and preparing the verification material.
+The author posed the problem, directed the research, verified the arguments and evaluated the results.
+Neither system is an author of this paper.
+The author is solely responsible for the mathematical judgments and the contents of this paper.
 
 \begin{thebibliography}{99}
 \bibitem{BFFH20} A. Biere, K. Fazekas, M. Fleury and M. Heisinger, CaDiCaL, Kissat, Paracooba, Plingeling and
@@ -1364,8 +1303,11 @@ Descriptions}, Department of Computer Science Report Series B-2020-1, University
 1968.
 \bibitem{IMM18} A. Ignatiev, A. Morgado and J. Marques-Silva, PySAT: a Python toolkit for prototyping with SAT oracles,
 in \emph{Theory and Applications of Satisfiability Testing (SAT 2018)}, LNCS 10929, Springer, 2018, 428--437.
-\bibitem{Sin05} C. Sinz, Towards an optimal CNF encoding of Boolean cardinality constraints, in \emph{Principles and
-Practice of Constraint Programming (CP 2005)}, LNCS 3709, Springer, 2005, 827--831.
+\bibitem{MB08} L. de Moura and N. Bj{\o}rner, Z3: an efficient SMT solver, in \emph{Tools and Algorithms for the
+Construction and Analysis of Systems (TACAS 2008)}, LNCS 4963, Springer, 2008, 337--340.
+\bibitem{THM21} Y. K. Tan, M. J. H. Heule and M. O. Myreen, \texttt{cake\_lpr}: verified propagation redundancy checking
+in CakeML, in \emph{Tools and Algorithms for the Construction and Analysis of Systems (TACAS 2021)}, LNCS 12652,
+Springer, 2021, 223--241.
 \bibitem{WHH14} N. Wetzler, M. J. H. Heule and W. A. Hunt Jr., DRAT-trim: efficient checking and trimming using
 expressive clausal proofs, in \emph{Theory and Applications of Satisfiability Testing (SAT 2014)}, LNCS 8561, Springer,
 2014, 422--429.

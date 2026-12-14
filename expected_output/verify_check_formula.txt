@@ -1,0 +1,7 @@
+20 words, 44 selector bits, 190 pairs, 16798 assignment variables
+Definition 6.2: 17032 variables, 54002 clauses in 380 directions
+Regenerated CNF identical to stored CNF
+escape.cnf 1091418 bytes, SHA-256 c6f3c498c13705a5379f790fb8101fae7ceaa1c0d1d6fcaa709fcc402e7369a7
+escape.drat 3351789 bytes, SHA-256 2e443d2e4091bd86e52b8b146558c9e23df5d08aaefb65eea339a183c5cd512f
+escape.lrat 2674495 bytes, SHA-256 6ea32fcf7e7c704fb2b7630c3ba57ba0d3b3f80a2aaa54b256e36ccf4663afb5
+All three digests, lengths and Appendix B entries agree

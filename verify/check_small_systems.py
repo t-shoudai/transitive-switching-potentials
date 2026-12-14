@@ -1,10 +1,10 @@
-"""Checks of the small cases mentioned in the paper; none of them is used in the proofs.
+"""Checks of the small cases mentioned in the paper; including the length-six example used in Proposition 7.8.
   (1) the introduction: for n = 4, 6, 8, 10 the files data/small_systems/D<n>.json give (S)-systems on D_n
       (Definition 2.5): the words are exactly D_n, every potential lies in {-1, 0, 1}^{[n]^2}, and for every pair of
       distinct words v, w one of the directions is valid, that is, chi_{R_v} + p_v - p_w (or chi_{R_w} + p_w - p_v) is
       the characteristic vector of a basis of M_n;
-  (2) Corollary 7.6, the case n = 6: the six words in the order given there form a common-Q block for the column set L
-      given there (Definition 2.6), and p_w = -chi_{R_w & L} is an (S)-system on D_6, transitive for the reversed order.
+  (2) Corollary 7.6, the case n = 6: the six words in the order given there form an exchange chain for the selector L
+      given there (Definition 2.6), and p_w = -chi_{R_w minus L} is an (S)-system on D_6, transitive for the displayed order.
 Python standard library only.  Usage: python3 check_small_systems.py
 """
 import itertools, json, os, sys
@@ -71,9 +71,9 @@ R = {w: piece(w) for w in order}
 block = all(is_basis((R[x] & L) | (R[y] - L), 6) for x, y in itertools.combinations(order, 2))
 report('(2) Corollary 7.6: the six words are D_6, and B_{x_i x_j} is a basis of M_6 for all 15 pairs i < j',
        sorted(order) == sorted(balanced_words(6)) and block)
-pot = {w: {c: -1 for c in R[w] & L} for w in order}
-rev = all(valid(6, R[y], pot[y], pot[x]) for x, y in itertools.combinations(order, 2))
-report('(2) p_w = -chi_{R_w & L} is an (S)-system on D_6 with x_j -> x_i valid for all i < j (the reversed order)', rev)
+pot = {w: {c: -1 for c in R[w] - L} for w in order}
+forward = all(valid(6, R[x], pot[x], pot[y]) for x, y in itertools.combinations(order, 2))
+report('(2) p_w = -chi_{R_w minus L} is an (S)-system on D_6 with x_i -> x_j valid for all i < j', forward)
 
 print('ALL CHECKS PASSED' if ok_all else 'SOME CHECK FAILED')
 sys.exit(0 if ok_all else 1)

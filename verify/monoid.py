@@ -48,7 +48,7 @@ def block_of(s, k):
 
 
 def compose(s, t):
-    """the product s . t of Definition 4.5."""
+    """the product s . t of Definition 4.4."""
     if s == BOT or t == BOT:
         return BOT
     # vertices of H: ('L', block) for blocks of s, ('R', block) for blocks of t
@@ -70,8 +70,6 @@ def compose(s, t):
     comps = {}
     for v in verts:
         comps.setdefault(find(v), []).append(v)
-    outer_of = {('L', block_of(s, 1)[0]): [1], ('L', block_of(s, 2)[0]): [2],
-                ('R', block_of(t, 3)[0]): [3], ('R', block_of(t, 4)[0]): [4]}
     # positions 1, 2 of the product come from s, positions 3, 4 from t (a vertex may carry two of them)
     pos_of = {}
     for v in verts:
@@ -92,7 +90,7 @@ def compose(s, t):
 
 
 def accepted(s):
-    """Definition 4.5: e(beta) + gamma(beta) = 1 for every block, e(beta) = |beta & {2, 3}|; BOT is not accepted."""
+    """Definition 4.4: e(beta) + gamma(beta) = 1 for every block, e(beta) = |beta & {2, 3}|; BOT is not accepted."""
     if s == BOT:
         return False
     return all(len(b & {2, 3}) + g == 1 for b, g in s)
@@ -162,7 +160,7 @@ class Table:
 
 
 def pair_sets(table):
-    """the sets K_0, K_1, K_2 of Section 6.1 (members are frozensets with one or two elements)."""
+    """the sets K_0, K_1, K_2 of Appendix A (members are frozensets with one or two elements)."""
     S = {i: [s for s in STATES if excess(s) == i] for i in range(-2, 3)}
     zero = [s for s in S[0] if not accepted(s)] + [BOT]
     K0 = {frozenset((a, b)) for a in zero for b in zero}
