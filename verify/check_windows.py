@@ -46,7 +46,7 @@ def test_product():
     y += suffix
     A, B = piece(x), piece(y)
     L = selector(A | B)
-    s = monoid.S0
+    s = monoid.ID
     for offset, u, v in windows:
         local = {(i-offset, j-offset) for i, j in L}
         C = (pieces[u] & local) | (pieces[v] - local)

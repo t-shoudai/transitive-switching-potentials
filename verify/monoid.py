@@ -35,8 +35,8 @@ def all_states():
     return out
 
 
-STATES = all_states()                   # the 94 elements of S
-ELEMENTS = STATES + [BOT]               # the 95 elements of S_bot
+STATES = all_states()                   # the 94 elements of T
+ELEMENTS = STATES + [BOT]               # the 95 elements of T_bot
 
 
 def block_of(s, k):
@@ -51,7 +51,7 @@ def compose(s, t):
     """the product s . t of Definition 4.4."""
     if s == BOT or t == BOT:
         return BOT
-    # vertices of H: ('L', block) for blocks of s, ('R', block) for blocks of t
+    # vertices of Delta: ('L', block) for blocks of s, ('R', block) for blocks of t
     verts = [('L', b) for b, _ in s] + [('R', b) for b, _ in t]
     gam = {('L', b): g for b, g in s}
     gam.update({('R', b): g for b, g in t})
@@ -100,7 +100,7 @@ def excess(s):
     return sum(len(b & {2, 3}) + g - 1 for b, g in s)
 
 
-S0 = make_state([((1, 4), 0), ((2, 3), 0)])
+ID = make_state([((1, 4), 0), ((2, 3), 0)])
 
 
 # ----------------------------------------------------------------------------------------------------------------

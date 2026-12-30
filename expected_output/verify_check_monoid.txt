@@ -1,10 +1,10 @@
-OK     |S| = 94 distinct states, |S_bot| = 95
+OK     |T| = 94 distinct states, |T_bot| = 95
 OK     states by number of blocks k: S(4,k) 2^k = 2, 28, 48, 16: [2, 28, 48, 16]
-OK     the product maps S_bot x S_bot into S_bot
-OK     s_0 = 14|23 is a two-sided identity on all 95 elements
+OK     the product maps T_bot x T_bot into T_bot
+OK     id = 14|23 is a two-sided identity on all 95 elements
 OK     BOT is absorbing on all 95 elements
 OK     associativity on all 95^3 = 857375 triples
-OK     st(R_u) = s_0 for every u in D_r, r = 2, 4, 6, 8, 10
+OK     st(R_u) = id for every u in D_r, r = 2, 4, 6, 8, 10
 OK     excess distribution 2: 15, 1: 37, 0: 31, -1: 10, -2: 1: [15, 37, 31, 10, 1]
 OK     -2 <= excess <= 2 for all states
 OK     ten accepted states, all of excess 0 (21 states of excess 0 are not accepted): 1*|24|3, 1*|2|34, 1*|2|3|4*, 124|3, 12|34, 12|3|4*, 134|2, 13|24, 13|2|4*, 14*|2|3

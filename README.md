@@ -71,7 +71,7 @@ To run any row individually, prefix the command in the first column with `python
 | [verify/check_windows.py](verify/check_windows.py) | Sections 4, 5 and 7. Samples products, cubes, extension by a common factor and two-ended marking. Checks the binomial ratio for even lengths through 2,000. |
 | [verify/check_formula.py](verify/check_formula.py) | Definition 6.2 and Appendix B. Regenerates the DIMACS file byte for byte, verifies all three SHA-256 digests and checks the sizes and digest prefixes printed in the manuscript. |
 | [verify/check_proofs.py](verify/check_proofs.py) | Proposition 6.1. Checks the archived DRAT proof with DRAT-trim against the regenerated and matched CNF. |
-| [verify/check_small_systems.py](verify/check_small_systems.py) | Introduction and Corollary 7.6. Checks systems for $n=4,6,8,10$ and all fifteen forward exchanges in the example for $n=6$. |
+| [verify/check_small_systems.py](verify/check_small_systems.py) | Introduction, Section 2 and Corollary 7.6. Checks systems for $n=4,6,8,10$ (including transitivity for $n=4,6,8$), the example for $n=4$, and all fifteen forward exchanges in the example for $n=6$. |
 | [verify/check_proofs.py](verify/check_proofs.py) `--lrat` | Checks both the archived LRAT proof and a fresh conversion of the DRAT proof with `cake_lpr`. Tests rejection after truncation and after changing a clause reference. |
 | [crosscheck/check_clauses.py](crosscheck/check_clauses.py) | Reconstructs all 54,002 clauses independently of the generator and compares signed literals and multiplicities. |
 | [crosscheck/test_gadgets.py](crosscheck/test_gadgets.py) | Compares all 380 directions at 100 selectors with the graph component criterion, for 38,000 sample tests. |
