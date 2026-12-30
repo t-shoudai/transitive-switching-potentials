@@ -2,7 +2,7 @@
 
 **Takayoshi Shoudai, Fukuoka Institute of Technology**
 
-This directory contains [the manuscript](paper/main.tex) of *Asymptotic Nonexistence of Transitive Switching Potentials: A Finite-Monoid Approach* and all data and programs needed to check the computations. The intended release of the verification material is **v1.2.0**. This number is independent of the manuscript version on arXiv.
+This directory contains [the manuscript](paper/main.tex) of *Asymptotic Nonexistence of Transitive Switching Potentials: A Finite-Monoid Approach* and all data and programs needed to check the computations. The intended release of the verification material is **v1.2.1**. This number is independent of the manuscript version on arXiv.
 
 ## Results in this revision
 

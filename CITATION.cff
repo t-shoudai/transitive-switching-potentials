@@ -6,7 +6,7 @@ authors:
   - family-names: Shoudai
     given-names: Takayoshi
     affiliation: Fukuoka Institute of Technology
-version: 1.2.0
+version: 1.2.1
 repository-code: "https://github.com/t-shoudai/transitive-switching-potentials"
 # programs: MIT (LICENSE); data and expected outputs: CC-BY-4.0 (LICENSE-DATA); the paper source: LICENSE-PAPER
 license:
