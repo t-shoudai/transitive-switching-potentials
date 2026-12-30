@@ -4,7 +4,7 @@ Python standard library only.  Usage: python3 check_monoid.py
 """
 import itertools, sys
 import monoid as M
-from monoid import BOT, STATES, ELEMENTS, S0, accepted, excess, name
+from monoid import BOT, STATES, ELEMENTS, ID, accepted, excess, name
 from graphs import graph_state, has_assignment, balanced_words, piece, window_state
 
 ok_all = True
@@ -22,18 +22,18 @@ T = M.Table()
 stirling = {}
 for s in STATES:
     stirling[len(s)] = stirling.get(len(s), 0) + 1
-report('|S| = 94 distinct states, |S_bot| = 95', len(set(STATES)) == 94 and len(set(ELEMENTS)) == 95)
+report('|T| = 94 distinct states, |T_bot| = 95', len(set(STATES)) == 94 and len(set(ELEMENTS)) == 95)
 report('states by number of blocks k: S(4,k) 2^k = 2, 28, 48, 16', [stirling[k] for k in (1, 2, 3, 4)] == [2, 28, 48, 16],
        str([stirling[k] for k in (1, 2, 3, 4)]))
 
 # --- monoid structure (Proposition 4.6) ----------------------------------------------------------------------
-report('the product maps S_bot x S_bot into S_bot', all(T(x, y) in set(ELEMENTS) for x in ELEMENTS for y in ELEMENTS))
-report('s_0 = 14|23 is a two-sided identity on all 95 elements', all(T(S0, x) == x == T(x, S0) for x in ELEMENTS))
+report('the product maps T_bot x T_bot into T_bot', all(T(x, y) in set(ELEMENTS) for x in ELEMENTS for y in ELEMENTS))
+report('id = 14|23 is a two-sided identity on all 95 elements', all(T(ID, x) == x == T(x, ID) for x in ELEMENTS))
 report('BOT is absorbing on all 95 elements', all(T(BOT, x) == BOT == T(x, BOT) for x in ELEMENTS))
 assoc = all(T(T(x, y), z) == T(x, T(y, z)) for x in ELEMENTS for y in ELEMENTS for z in ELEMENTS)
 report('associativity on all 95^3 = 857375 triples', assoc)
-pieces_ok = all(window_state(piece(u), r) == S0 for r in (2, 4, 6, 8, 10) for u in balanced_words(r))
-report('st(R_u) = s_0 for every u in D_r, r = 2, 4, 6, 8, 10', pieces_ok)
+pieces_ok = all(window_state(piece(u), r) == ID for r in (2, 4, 6, 8, 10) for u in balanced_words(r))
+report('st(R_u) = id for every u in D_r, r = 2, 4, 6, 8, 10', pieces_ok)
 
 # --- excess (Lemma 4.9) and acceptance -------------------------------------------------------------------------
 dist = {i: sum(1 for s in STATES if excess(s) == i) for i in range(-2, 3)}

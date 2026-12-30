@@ -25,6 +25,7 @@
 \newcommand{\cT}{\mathcal T}
 \newcommand{\cX}{\mathcal X}
 \newcommand{\cK}{\mathcal K}
+\newcommand{\cU}{\mathcal U}
 \newcommand{\ol}{\overline}
 \newcommand{\st}{\mathrm{st}}
 \newcommand{\EF}{\operatorname{EF}}
@@ -100,7 +101,9 @@ For every even $n\ge1528$ the family $\cD_n$ has no transitive (S)-system.
 \end{maintheorem}
 
 The threshold is the one obtained from our estimates (Remark~\ref{rem:threshold}).
-Determining the first failure of transitivity is a separate question.
+The archived systems for $n=4,6,8$ are transitive (whereas the archived system for $n=10$ is not),
+so transitive (S)-systems exist at least through $n=8$, even though selector-form systems already fail at $n=8$
+(Corollary~\ref{cor:selectorform}).  Determining the first failure of transitivity is a separate question.
 
 \subsection*{Results without an order}
 For a set $L\subseteq[n]^2$ of cells, called a \emph{selector}, write
@@ -201,14 +204,14 @@ $i_1<\dots<i_{m/2}$ be the positions of its letters $\pl$ and $j_1<\dots<j_{m/2}
 \begin{itemize}
 \item The \emph{path} of $\sigma$ is the sequence
 \[
-\mathrm{path}(\sigma)=(\alpha_1,\dots,\alpha_m)=(i_1,j_1,i_2,j_2,\dots,i_{m/2},j_{m/2}),
+\mathrm{path}(\sigma)=(\xi_1,\dots,\xi_m)=(i_1,j_1,i_2,j_2,\dots,i_{m/2},j_{m/2}),
 \]
-a Hamiltonian path on $[m]$.  Its \emph{links} are the pairs $\{\alpha_i,\alpha_{i+1}\}$, $1\le i<m$.  If
-$\sigma\in\cD_m$ then $\alpha_1=1$ and $\alpha_m=m$.
-\item The \emph{piece} of $\sigma$ consists of the two \emph{cells} $(\alpha_i,\alpha_{i+1})$ and $(\alpha_{i+1},\alpha_i)$
+a Hamiltonian path on $[m]$.  Its \emph{links} are the pairs $\{\xi_i,\xi_{i+1}\}$, $1\le i<m$.  If
+$\sigma\in\cD_m$ then $\xi_1=1$ and $\xi_m=m$.
+\item The \emph{piece} of $\sigma$ consists of the two \emph{cells} $(\xi_i,\xi_{i+1})$ and $(\xi_{i+1},\xi_i)$
 of every link, so that
 \[
-R_\sigma=\{(\alpha_i,\alpha_{i+1}),\,(\alpha_{i+1},\alpha_i):1\le i<m\}\subseteq[m]^2 .
+R_\sigma=\{(\xi_i,\xi_{i+1}),\,(\xi_{i+1},\xi_i):1\le i<m\}\subseteq[m]^2 .
 \]
 \end{itemize}
 A \emph{cell}, usually denoted by $c$, is a pair $(i,j)\in[m]^2$.  The \emph{nodes} are the elements of
@@ -219,29 +222,29 @@ of $C$ is $\chi_C\in\{0,1\}^{[m]^2}$, with $\chi_C(c)=1$ for $c\in C$ and $\chi_
 Sets of cells enter sums and differences only through their characteristic vectors.  Vectors are added coordinatewise.
 We denote a shift of the indices by $o$ using the superscript $+o$ as follows.
 \[
-C^{+o}=\{(i+o,j+o):(i,j)\in C\},\quad\mathrm{path}(\sigma)^{+o}=(\alpha_1+o,\dots,\alpha_m+o),\quad
+C^{+o}=\{(i+o,j+o):(i,j)\in C\},\quad\mathrm{path}(\sigma)^{+o}=(\xi_1+o,\dots,\xi_m+o),\quad
 a^{+o}_i=a_{i+o},\ b^{+o}_i=b_{i+o}.
 \]
 
 \begin{lemma}[Two paths]\label{lem:twopaths}
-Let $\sigma$ be a nonempty balanced word of length $m$ with path $(\alpha_1,\dots,\alpha_m)$.  The graph
+Let $\sigma$ be a nonempty balanced word of length $m$ with path $(\xi_1,\dots,\xi_m)$.  The graph
 $(V_m,R_\sigma)$ is the disjoint union of the two paths
 \[
-a_{\alpha_1}\,b_{\alpha_2}\,a_{\alpha_3}\,b_{\alpha_4}\cdots b_{\alpha_m}\qquad\text{and}\qquad
-b_{\alpha_1}\,a_{\alpha_2}\,b_{\alpha_3}\,a_{\alpha_4}\cdots a_{\alpha_m},
+a_{\xi_1}\,b_{\xi_2}\,a_{\xi_3}\,b_{\xi_4}\cdots b_{\xi_m}\qquad\text{and}\qquad
+b_{\xi_1}\,a_{\xi_2}\,b_{\xi_3}\,a_{\xi_4}\cdots a_{\xi_m},
 \]
 the \emph{$a$-path} and the \emph{$b$-path} of $\sigma$, which together contain every node of $V_m$.  In particular
 $|R_\sigma|=2m-2$, and for $\sigma\in\cD_m$ the $a$-path runs from $a_1$ to $b_m$ and the $b$-path from $b_1$ to $a_m$.
 \end{lemma}
 
 \begin{proof}
-For $1\le i<m$ the two cells of the link $\{\alpha_i,\alpha_{i+1}\}$ are the edges $a_{\alpha_i}b_{\alpha_{i+1}}$ and
-$a_{\alpha_{i+1}}b_{\alpha_i}$.  If $i$ is odd, the first joins consecutive nodes of the $a$-path and the second
-consecutive nodes of the $b$-path.  If $i$ is even, it is the other way round.  Since $(\alpha_1,\dots,\alpha_m)$ is a
-permutation of $[m]$, the nodes $a_{\alpha_1},b_{\alpha_2},\dots$ of the $a$-path and $b_{\alpha_1},a_{\alpha_2},\dots$ of
+For $1\le i<m$ the two cells of the link $\{\xi_i,\xi_{i+1}\}$ are the edges $a_{\xi_i}b_{\xi_{i+1}}$ and
+$a_{\xi_{i+1}}b_{\xi_i}$.  If $i$ is odd, the first joins consecutive nodes of the $a$-path and the second
+consecutive nodes of the $b$-path.  If $i$ is even, it is the other way round.  Since $(\xi_1,\dots,\xi_m)$ is a
+permutation of $[m]$, the nodes $a_{\xi_1},b_{\xi_2},\dots$ of the $a$-path and $b_{\xi_1},a_{\xi_2},\dots$ of
 the $b$-path are distinct and
-together exhaust $V_m$, and the $2m-2$ cells are distinct.  The last statement follows from $\alpha_1=1$ and
-$\alpha_m=m$.
+together exhaust $V_m$, and the $2m-2$ cells are distinct.  The last statement follows from $\xi_1=1$ and
+$\xi_m=m$.
 \end{proof}
 
 \begin{lemma}[Concatenation]\label{lem:concat}
@@ -264,8 +267,8 @@ inside each factor and of the $\ell-1$ links joining consecutive factors.
 \end{proof}
 
 \subsection{Assignments and the matroid}
-A \emph{rooted graph} is a finite multigraph $H$ without loops together with a set of \emph{roots} $\rho\subseteq V(H)$.
-An \emph{assignment} is a bijection $\phi:E(H)\to V(H)\setminus\rho$ that maps every edge to one of its endpoints.  For a
+A \emph{rooted graph} is a finite multigraph $\Gamma$ without loops together with a set of \emph{roots} $\rho\subseteq V(\Gamma)$.
+An \emph{assignment} is a bijection $\phi:E(\Gamma)\to V(\Gamma)\setminus\rho$ that maps every edge to one of its endpoints.  For a
 connected component $Y$ let $e(Y)=|V(Y)\cap\rho|$ be its number of roots and $g(Y)=|E(Y)|-|V(Y)|+1\ge0$ its cycle
 rank.
 
@@ -275,7 +278,7 @@ A rooted graph has an assignment if and only if every component $Y$ satisfies $e
 
 \begin{proof}
 An assignment maps the edges of a component $Y$ bijectively onto the non-root nodes of $Y$, so
-$|E(Y)|=|V(Y)|-e(Y)$, that is, $e(Y)+g(Y)=1$.  Conversely, if $e(Y)=1$ and $g(Y)=0$, then $Y$ is a tree with one root.  Assign every edge to its endpoint farther from the root.  If $e(Y)=0$ and $g(Y)=1$, then $Y$ has exactly one cycle.  Assign the cycle edges around the cycle and every other edge to its endpoint farther from the cycle.  In both cases every
+$|E(Y)|=|V(Y)|-e(Y)$, that is, $e(Y)+g(Y)=1$.  Conversely, if $e(Y)=1$ and $g(Y)=0$, then $Y$ is a tree with one root.  Assign every edge to its endpoint farther from the root.  If $e(Y)=0$ and $g(Y)=1$, then $Y$ has exactly one cycle (possibly a $2$-cycle of parallel edges).  Assign the cycle edges around the cycle and every other edge to its endpoint farther from the cycle.  In both cases every
 non-root node receives exactly one edge.
 \end{proof}
 
@@ -325,6 +328,19 @@ Thus $x\to y$ is valid exactly when the exchange $B_{xy}$ is a basis.  Hence exc
 families carrying an (S)-system of this form, and exchange chains for $L$ are those carrying such a system that is
 transitive for the same order.
 \end{remark}
+
+\emph{Example ($n=4$).}
+The family $\cD_4$ consists of $x=\pl\pl\mi\mi$ and $y=\pl\mi\pl\mi$, with
+$\mathrm{path}(x)=(1,3,2,4)$ and $\mathrm{path}(y)=(1,2,3,4)$.
+Their pieces are $R_x=\{(1,3),(3,1),(3,2),(2,3),(2,4),(4,2)\}$ and
+$R_y=\{(1,2),(2,1),(2,3),(3,2),(3,4),(4,3)\}$.
+In $(V_4,R_y)$ the $a$-path is $a_1b_2a_3b_4$ and the $b$-path is $b_1a_2b_3a_4$.
+For the selector $L=\{(1,3),(2,1)\}$, the exchange
+$B^L_{xy}=(R_x\cap L)\sqcup(R_y\setminus L)$ replaces the edge $a_2b_1$ of $R_y$ by $a_1b_3$.
+Thus $(V_4,B^L_{xy})$ has two components: the isolated root $b_1$ and a tree on the remaining seven nodes
+containing the root $a_4$.  Each component satisfies $e+g=1$, so $B^L_{xy}$ is a basis of $M_4$ by
+Lemma~\ref{lem:assign}.  Hence $\cD_4$ with $x\prec y$ is an exchange chain for $L$, and
+$p_w=-\chi_{R_w\setminus L}$ defines a transitive (S)-system on $\cD_4$ by Remark~\ref{rem:selectorform}.
 
 % ===========================================================================
 \section{\texorpdfstring{Thresholds and the reduction to the families $\cP^{(r)}_{8,q}$}{Thresholds and the reduction to concatenated windows}}\label{sec:thresholds}
@@ -475,8 +491,8 @@ $\bigsqcup_jR^{+\hat o_j}_{x_j}$ are the cells of the fixed segments and of the 
 The links join an end of a factor to an end of the next, and the ends of windows do not depend on the window words.
 Hence $R_{\mathrm{rail}}$ does not depend on $x$.
 
-By Lemma~\ref{lem:twopaths}, with $\mathrm{path}(x)=(\alpha_1,\dots,\alpha_n)$, the $a$-path of $x$ is
-$a_{\alpha_1}b_{\alpha_2}a_{\alpha_3}\cdots$ and the $b$-path is $b_{\alpha_1}a_{\alpha_2}b_{\alpha_3}\cdots$.  Since
+By Lemma~\ref{lem:twopaths}, with $\mathrm{path}(x)=(\xi_1,\dots,\xi_n)$, the $a$-path of $x$ is
+$a_{\xi_1}b_{\xi_2}a_{\xi_3}\cdots$ and the $b$-path is $b_{\xi_1}a_{\xi_2}b_{\xi_3}\cdots$.  Since
 $\hat o_j$ is even, the $a$-path of $x$ passes through window $j$ as the $a$-path of $x_j$ shifted by $\hat o_j$, from
 $a_{\hat o_j+1}$ to $b_{\hat o_j+8}$, and the $b$-path of $x$ as the shifted $b$-path of $x_j$, from $b_{\hat o_j+1}$ to
 $a_{\hat o_j+8}$.  Removing these $2q$ subpaths from the $a$-path of $x$ (from $a_1$ to $b_n$) and from its $b$-path
@@ -554,8 +570,9 @@ Definition~\ref{def:compose}.
 \end{proof}
 
 \begin{proposition}[The monoid]\label{prop:monoid-structure}
-$(\cT_\bot,\odot)$ is a monoid with absorbing element $\bot$ and identity $\id=(\{\{1,4\},\{2,3\}\},0)$.  For every
-$u\in\cD_m$ one has $\st(R_u)=\id$.
+Every pair $(\pi,\gamma)$ consisting of a partition $\pi$ of $\{1,2,3,4\}$ and a map $\gamma:\pi\to\{0,1\}$
+is the state of a terminal graph.  Moreover, $(\cT_\bot,\odot)$ is a monoid with absorbing element $\bot$ and
+identity $\id=(\{\{1,4\},\{2,3\}\},0)$, and $\st(R_u)=\id$ for every $u\in\cD_m$.
 \end{proposition}
 
 \begin{proof}
@@ -601,18 +618,18 @@ By Lemma~\ref{lem:rails}, both $R_x$ and $R_y$ consist of $R_{\mathrm{rail}}$ an
 common window.  Since $R_{\mathrm{rail}}\subseteq R_x\cap R_y$, every cell of $R_{\mathrm{rail}}$ lies in $B^L_{xy}$, and
 the cells of $B^L_{xy}$ inside window $j$ form $C^{+\hat o_j}_j$.  This proves the decomposition.
 
-Let $H$ be the rooted graph $(V_n,B^L_{xy})$ with roots $b_1,a_n$.  The edges of $H$ at a node that is not a window
+Let $\Gamma$ be the rooted graph $(V_n,B^L_{xy})$ with roots $b_1,a_n$.  The edges of $\Gamma$ at a node that is not a window
 node all lie in $R_{\mathrm{rail}}$, so by Lemma~\ref{lem:rails} such a node lies on exactly one rail and, unless it is an end of a rail,
-has degree $2$ in $H$.  Thus $H$ is obtained from the disjoint union of the window graphs
+has degree $2$ in $\Gamma$.  Thus $\Gamma$ is obtained from the disjoint union of the window graphs
 $(V_8,C_j)$, shifted by $\hat o_j$, by joining consecutive windows by the inner rails, which are paths from $a_8$ of window $j$ to
 $b_1$ of window $j+1$ and from $b_8$ of window $j$ to $a_1$ of window $j+1$, and by attaching the four end rails as
-pendant paths, the roots $b_1$ and $a_n$ of $H$ being the far ends of the end rails at $b_{\hat o_1+1}$ and at $a_{\hat o_q+8}$.  Replacing every inner rail by a single edge and contracting every end rail onto its window terminal
-turns $H$ into the glued graph $\Lambda^\ast=\Lambda_1\circ\Lambda_2\circ\cdots\circ\Lambda_q$ of the window graphs
+pendant paths, the roots $b_1$ and $a_n$ of $\Gamma$ being the far ends of the end rails at $b_{\hat o_1+1}$ and at $a_{\hat o_q+8}$.  Replacing every inner rail by a single edge and contracting every end rail onto its window terminal
+turns $\Gamma$ into the glued graph $\Lambda^\ast=\Lambda_1\circ\Lambda_2\circ\cdots\circ\Lambda_q$ of the window graphs
 $\Lambda_j=(V_8,C_j)$, with roots
 $\tau_2$ (the node $b_1$ of the first window) and $\tau_3$ (the node $a_8$ of the last window).  These operations are
 bijective on components and preserve $e+g$ in each component because subdividing an edge or attaching a pendant path adds as
 many edges as nodes, and a root at the end of a pendant path is replaced by the node at which the path is attached.  By
-Lemma~\ref{lem:assign}, $H$ has an assignment if and only if $\Lambda^\ast$ has one, and by Lemma~\ref{lem:accept} and
+Lemma~\ref{lem:assign}, $\Gamma$ has an assignment if and only if $\Lambda^\ast$ has one, and by Lemma~\ref{lem:accept} and
 Lemma~\ref{lem:gluing} this holds if and only if $\st(C_1)\odot\cdots\odot\st(C_q)$ is accepted.
 \end{proof}
 
@@ -674,7 +691,8 @@ A unicyclic component fills every node.  A component of cycle rank at least two 
 no terminal precludes all transitions.  This describes the relation entirely in terms of the state.
 For $\id=14|23$ the two tree components each join equal labels, giving the diagonal relation.
 
-Realize $s,t$ by terminal graphs and glue them.  In any assignment of the glued graph the
+If $s=\bot$ or $t=\bot$, then $s\odot t=\bot$ and both sides of the composition rule are empty.
+Otherwise, realize $s,t$ by terminal graphs and glue them.  In any assignment of the glued graph the
 four terminals at the join are now nonterminals and hence filled.  Removing a bridge leaves
 exactly one of its two endpoints unfilled.  Thus the labels filled on the right of the first
 graph are exactly the labels unfilled on the left of the second graph.  Conversely, if these
@@ -682,7 +700,8 @@ sets agree, each bridge can be assigned to its unique unfilled endpoint.  This p
 composition rule by Lemma~\ref{lem:gluing}.
 
 For $X=\alpha$ and $Y=\beta$ the unfilled terminals are $\tau_2,\tau_3$, giving acceptance
-by Lemma~\ref{lem:accept}.  In general $|V(\Lambda)|-|E(\Lambda)|=|X|+2-|Y|$.
+by Lemma~\ref{lem:accept}.  Whenever $X\xrightarrow{\Lambda}Y$, the number of unfilled terminals is
+$|X|+(2-|Y|)$, so $|V(\Lambda)|-|E(\Lambda)|=|X|+2-|Y|$.
 Lemma~\ref{lem:excess} now gives the last assertion.
 \end{proof}
 
@@ -760,26 +779,26 @@ these windows, $\cF$ contains at most one word of each of these sets.  Hence $|\
 \Needspace{11\baselineskip}
 \subsection{A common rejecting set}
 
-For $U\subseteq\mathcal B$ let $T_s[U]=\{Y:\exists\,X\in U,\ X\xrightarrow{s}Y\}$.
+For $\cU\subseteq\mathcal B$ let $T_s[\cU]=\{Y:\exists\,X\in\cU,\ X\xrightarrow{s}Y\}$.
 The boundary conditions give a short description of all rejecting sets.
 
 \begin{proposition}\label{prop:cuts}
-For $\alpha\in U\subseteq\mathcal B$ with $\beta\notin U$, put
+For $\alpha\in\cU\subseteq\mathcal B$ with $\beta\notin\cU$, put
 \[
- H_U=\{s\in\cT_\bot:T_s[U]\subseteq U\}.
+ H_{\cU}=\{s\in\cT_\bot:T_s[\cU]\subseteq\cU\}.
 \]
-Each $H_U$ is a rejecting submonoid.  Every rejecting set is contained in at least one of
+Each $H_{\cU}$ is a rejecting submonoid.  Every rejecting set is contained in at least one of
 these four submonoids.
 \end{proposition}
 
 \begin{proof}
-The identity preserves $U$ and so does a product of two states preserving $U$,
-by Lemma~\ref{lem:relations}.  No state preserving $U$ can send $\alpha$ to $\beta$.
-Conversely, given a rejecting set $S$, let $U$ be the set of boundary conditions reachable
+The identity preserves $\cU$ and so does a product of two states preserving $\cU$,
+by Lemma~\ref{lem:relations}.  No state preserving $\cU$ can send $\alpha$ to $\beta$.
+Conversely, given a rejecting set $S$, let $\cU$ be the set of boundary conditions reachable
 from $\alpha$ by a sequence of transitions with labels in $S$, including the empty sequence.
-Then $\alpha\in U$ and $\beta\notin U$, since reaching $\beta$ would give an accepted nonempty
-product.  Appending one transition shows $T_s[U]\subseteq U$ for every $s\in S$.
-The membership of $\varnothing$ and $I$ in $U$ gives the four choices.
+Then $\alpha\in\cU$ and $\beta\notin\cU$, since reaching $\beta$ would give an accepted nonempty
+product.  Appending one transition shows $T_s[\cU]\subseteq\cU$ for every $s\in S$.
+The membership of $\varnothing$ and $I$ in $\cU$ gives the four choices.
 \end{proof}
 
 In the rest of the main proof we use just
@@ -863,6 +882,9 @@ $L_0$ is a counterexample to Proposition~\ref{prop:local}.
 \begin{proof}
 In a satisfying extension exactly one direction is active for each unordered pair.
 In that direction $P_c$ is true precisely on $C_{xy}(L_0)$.
+Since every cell $(i,j)\in D$ has endpoint $a_i\ne b_1$, each set $A_c$ is nonempty;
+likewise, by Lemma~\ref{lem:twopaths} every node of $V_8$ is incident to $R_x\subseteq D$, so each
+$F_t$ ($t\ne b_1$) is nonempty.
 The cell clauses assign every present cell to exactly one of its allowed endpoints and
 forbid all assignments of absent cells.  The node clauses make this map injective, filling
 all nonterminals and $a_1$.  The omission of variables at $b_1$ leaves it unfilled.
@@ -972,13 +994,22 @@ height zero, in particular on a success.  Otherwise, conditional on the letters 
 $t_i+8$, the strong Markov property identifies $\delta_i$ with the hitting time of zero for
 a walk started at $h=\htt_{t_i+8}$, where $1\le |h|\le8$.
 By the reflection principle~\cite[Chapter~III]{Fel68}, if $\zeta_k$ is a simple symmetric
-walk started at zero, the probability of avoiding zero for the next $k\ge1$ steps is
+walk started at zero, the probability of avoiding zero for the next $k\ge1$ steps equals
 \[
  \Pr(-|h|<\zeta_k\le |h|)
  \le 2|h|\binom{k}{\lfloor k/2\rfloor}2^{-k}
- \le 16/\sqrt k .
+ \le 16/\sqrt k ,
 \]
-Thus $\mathbb E[\min(\delta_i,m)\mid\mathcal F_i]\le 1+32\sqrt m$ by summing the tail bound.
+where the last step uses $|h|\le8$ and the elementary bound $\binom{k}{\lfloor k/2\rfloor}2^{-k}\le1/\sqrt k$
+for all $k\ge1$.  Since this bound does not depend on $h$ (and $\delta_i=0$ when $h=0$), averaging over the
+inspected block and summing the tail bound gives
+\[
+ \mathbb E[\min(\delta_i,m)\mid\mathcal F_i]
+ =\sum_{k=0}^{m-1}\Pr(\delta_i>k\mid\mathcal F_i)
+ \le 1+\sum_{k=1}^{m-1}\frac{16}{\sqrt k}
+ \le 1+32\sqrt m ,
+\]
+using $\sum_{k=1}^{m-1}k^{-1/2}\le\int_0^{m-1}x^{-1/2}\,dx<2\sqrt m$.
 
 Let $\kappa_j$ be the index of the $j$-th success and $S_i$ the indicator of success at
 inspection $i$.  The event $\{\kappa_j\ge i\}$ belongs to $\mathcal F_i$.
@@ -995,13 +1026,13 @@ The $j$-th successful inspection ends at time
 $\sum_{i\le\kappa_j}(8+\delta_i)$ since $\delta_{\kappa_j}=0$.
 If this exceeds $m$, it still exceeds $m$ after each $\delta_i$ is replaced by
 $\min(\delta_i,m)$.  The event that this time exceeds $m$ is exactly $\{Q_m<j\}$.
-Applying Markov's inequality and the same conditional sum formula yields
+Applying Markov's inequality and the same conditional sum formula yields, since $9+32\sqrt m\le41\sqrt m$ for $m\ge1$,
 \[
  \Pr_{\nu_m}(Q_m<j)
  \le \frac{(9+32\sqrt m)\mathbb E\kappa_j}{m}
  \le \frac{256\cdot41}{20}\,\frac j{\sqrt m}.
 \]
-Finally,
+Finally, using $\sum_{j\ge0}(j+1)\eta^j=(1-\eta)^{-2}$,
 \[
  \mathbb E_{\nu_m}[\eta^{Q_m}]
  =(1-\eta)\sum_{j\ge0}\eta^j\Pr_{\nu_m}(Q_m<j+1)
@@ -1121,7 +1152,8 @@ The same holds for the reverse exchange.  Hence the stated property passes from 
 $m+2$, preserving the two states.  Proposition~\ref{prop:local} starts the induction at $8$.
 The selector of Corollary~\ref{cor:selectorform} at $m=6$ gives an accepted state in
 at least one direction for every pair, ruling out a rejecting pair.
-By the same implication the property also fails at $m=2,4$.
+By the same implication the property also fails at $m=2,4$ (at $m=2$ there is only one word
+in $\cD_2$, so no distinct pair exists).
 \end{proof}
 
 For $q$ windows ranging independently over $\cD_m$ with a common even length $m\ge8$,
@@ -1143,6 +1175,7 @@ The following questions are open.
 \begin{enumerate}
 \item Does $\cD_n$ admit an (S)-system for every even $n$ as in Conjecture~\ref{conj:S}?
 The first open case is $n=12$.  What is the first even $n$ for which transitivity fails?
+(By the archived examples, it is at least $10$.)
 \item How large can a subfamily of $\cD_n$ be on which the potentials of an (S)-system
 have selector form?  What constraints do valid directions between different parts impose?
 \item What is the order of growth of $\EF(n)$ and $\EC(n)$?
@@ -1193,10 +1226,10 @@ Proposition~\ref{prop:cuts} gives the upper bound of four.
 For the matching lower bound write $0$ for $\varnothing$ and $F$ for $I$ in the table.
 The middle column lists the union of the transitions of the two states, obtained by
 leaving one terminal unfilled in each tree block.  The last column gives the unique
-$U$ containing $\alpha$ and excluding $\beta$ that is preserved by both states.
+$\cU$ containing $\alpha$ and excluding $\beta$ that is preserved by both states.
 \[
 \begin{array}{c|c|c}
- \text{pair}&\text{transitions}&U\\ \hline
+ \text{pair}&\text{transitions}&\cU\\ \hline
  \{1|2|3|\ol4,\ \ol{124}|3\}
    & F\to\beta,\ 0\to\beta & \{\alpha\}\\
  \{14|2|3,\ \bot\}
@@ -1209,14 +1242,14 @@ $U$ containing $\alpha$ and excluding $\beta$ that is preserved by both states.
 \]
 Each row belongs to $\cK_1$ by the excesses and the absence of a two-step path
 from $\alpha$ to $\beta$.  By Proposition~\ref{prop:cuts} a rejecting set containing
-two rows would preserve a common $U$ for those rows.  The four different entries in
+two rows would preserve a common $\cU$ for those rows.  The four different entries in
 the last column rule this out.
 \end{proof}
 
 \begin{remark}[Finite counts]\label{rem:counts}
 For reference, enumeration gives $|\cK_0|=253$, $|\cK_1|=303$, $|\cK_2|=32$ and
 $|\cK|=586$.  Among the $95$ states there are $53$ distinct boundary relations.
-In the order of the last column of the table the four submonoids $H_U$ have sizes
+In the order of the last column of the table the four submonoids $H_{\cU}$ have sizes
 $66,45,77,66$.  The first, $H$, contains $444$ of the $586$ members of $\cK$.
 These counts are reproduced by the programs in Appendix~\ref{app:repro}.
 \end{remark}
@@ -1261,6 +1294,8 @@ The verification checks the DRAT proof with DRAT-trim and checks both the stored
 freshly converted LRAT proofs with \texttt{cake\_lpr}.  For the latter the success
 line \texttt{s VERIFIED UNSAT} and a zero exit status are both required.
 Truncating the proof or changing a reference gives negative controls.
+Moreover, the archived LRAT proof consists of $23{,}633$ clause additions, $20{,}201$
+deletions and no RAT steps (a pure RUP proof), which facilitates independent verification.
 
 \subsection*{Additional checks}
 A separate formulation in \texttt{crosscheck/other\_model.py} uses one endpoint choice per
@@ -1275,15 +1310,12 @@ The finite counts in Remark~\ref{rem:counts} are computed by enumerating the par
 with their cycle bits, forming the multiplication table and choosing the unfilled terminal
 in each tree block.  The programs check the composition rule on all $95^2$ products,
 associativity on all $95^3$ triples and the four rows in Appendix~\ref{app:defects}.
-They also check the threshold comparisons, the small examples, and samples of the window
+They also check the threshold comparisons, the small examples (including transitivity for $n=4,6,8$), and samples of the window
 and cube constructions.  The proofs of the general structural and probabilistic statements
 are given in the text.
 
-\Needspace{13\baselineskip}
-\section*{Acknowledgments and use of AI systems}
-The author is grateful to the researchers and engineers at OpenAI and Anthropic who developed ChatGPT and Claude,
-respectively, and to the scientists whose pioneering work made these systems possible.
-
+\Needspace{10\baselineskip}
+\section*{Use of AI systems}
 The author used ChatGPT (OpenAI, including Codex) and Claude (Anthropic, through Claude Code)
 in the research and preparation of the manuscript.  Both systems contributed substantially
 to the mathematics.  ChatGPT contributed to the overall proof strategy, the boundary relations,

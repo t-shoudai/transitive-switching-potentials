@@ -8,7 +8,7 @@ if not __debug__:
 
 T = m.Table()
 R = {s: relation(s) for s in m.ELEMENTS}
-assert R[m.S0] == {(i, i) for i in range(4)}
+assert R[m.ID] == {(i, i) for i in range(4)}
 assert R[m.BOT] == set()
 assert len(set(R.values())) == 53
 for s in R:
@@ -25,7 +25,7 @@ H = [{s for s in R if preserves(R[s], cut)} for cut in CUTS]
 assert [len(h) for h in H] == [66, 45, 77, 66]
 assert sum(p <= H[0] for p in K) == 444
 for cut, h in zip(CUTS, H):
-    assert m.S0 in h and not any(map(m.accepted, h))
+    assert m.ID in h and not any(map(m.accepted, h))
     assert all(T(s, t) in h for s, t in product(h, repeat=2))
     print("Boundary set", sorted(cut), "size of H_U", len(h), "members of K covered", sum(p <= h for p in K))
 assert all(any(p <= h for h in H) for p in K)
