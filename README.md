@@ -109,6 +109,6 @@ cd paper
 latexmk -pdf -outdir=out -halt-on-error main.tex
 ```
 
-The result is `paper/out/main.pdf`. See [CITATION.cff](CITATION.cff) for citation metadata.
+The result is `paper/out/main.pdf`. See [CITATION.cff](CITATION.cff) for citation metadata. The files prepared for the arXiv submission are in [arxiv/](arxiv/).
 
 The programs are distributed under the [MIT License](LICENSE). The contents of `data/` and `expected_output/` are distributed under [CC BY 4.0](LICENSE-DATA). The manuscript source is subject to [LICENSE-PAPER](LICENSE-PAPER). The author reserves all rights in the manuscript except for the permissions granted there.

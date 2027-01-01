@@ -1,0 +1,22 @@
+Title:
+Asymptotic Nonexistence of Transitive Switching Potentials: A Finite-Monoid Approach
+
+Authors:
+Takayoshi Shoudai
+
+Abstract:
+See abstract.txt. It is the abstract of paper/main.tex with the macros \cD, \pl and \mi
+written out as \mathcal{D}, + and - (1647 characters; the arXiv limit is 1920).
+
+MSC class (as in \subjclass of the source):
+05B35 (Primary) 20M10, 05C70 (Secondary)
+
+Primary category (from the MSC class 05B35):
+math.CO
+
+Comments:
+20 pages. Verification material: https://github.com/t-shoudai/transitive-switching-potentials (release v1.2.1)
+
+Source:
+arxiv_submission.tar.gz (main.tex only; \pdfoutput=1 in line 1, processed with pdfLaTeX;
+bibliography inline, no figures)
